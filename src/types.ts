@@ -78,3 +78,53 @@ export interface UserMessage {
   isRead: boolean;
 }
 
+export interface PaymentConfig {
+  bankName: string;
+  iban: string;
+  accountHolder: string;
+  paymentInstructions: string;
+}
+
+export interface HeroConfig {
+  title: string;
+  subtitle: string;
+  announcementBanner: string;
+  isBannerActive: boolean;
+  primaryBtnText: string;
+  secondaryBtnText: string;
+}
+
+export interface ContactConfig {
+  whatsappNumber: string;
+  instagramUsername: string;
+  email: string;
+  phone: string;
+  workingHours: string;
+}
+
+export type ThemePreset = 
+  | 'cosmic-gold' 
+  | 'lunar-silver' 
+  | 'amethyst-portal' 
+  | 'saturn-karma' 
+  | 'emerald-gaia' 
+  | 'neptune-vision' 
+  | 'martian-ruby';
+
+export interface ThemeConfig {
+  presetId: ThemePreset;
+  primaryColor: string;
+  accentColor: string;
+  bgDark: string;
+}
+
+export interface ZodiacMessageItem {
+  quote: string;
+  focus: string;
+  luckyColor: string;
+  luckyNumber: number;
+}
+
+
+
+

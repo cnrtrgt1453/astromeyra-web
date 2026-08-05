@@ -23,11 +23,11 @@ const WhatsAppIcon: React.FC<{ size?: number; color?: string }> = ({ size = 18, 
 );
 
 export const Footer: React.FC = () => {
-  const { setIsAdminPanelOpen, isAdmin } = useApp();
+  const { setIsAdminPanelOpen, isAdmin, contactConfig, astrologerProfile } = useApp();
 
-  const WHATSAPP_LINK = "https://wa.me/905331494693";
-  const INSTAGRAM_LINK = "https://www.instagram.com/astromeyra/";
-  const TIKTOK_LINK = "https://www.tiktok.com/@astromeyra";
+  const formattedWhatsapp = contactConfig.whatsappNumber.replace(/[^0-9]/g, '');
+  const WHATSAPP_LINK = `https://wa.me/${formattedWhatsapp}`;
+  const INSTAGRAM_LINK = `https://www.instagram.com/${contactConfig.instagramUsername.replace('@', '')}/`;
 
   return (
     <footer id="about" style={{
@@ -44,7 +44,7 @@ export const Footer: React.FC = () => {
         margin: '0 auto',
         marginBottom: '2.5rem'
       }}>
-        {/* Contact & Danışmanlık (Shifted Left) */}
+        {/* Contact & Danışmanlık */}
         <div style={{ maxWidth: '650px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
             <div style={{
@@ -54,7 +54,7 @@ export const Footer: React.FC = () => {
               background: 'linear-gradient(135deg, #f3c642 0%, #9d4edd 100%)',
               display: 'flex',
               alignItems: 'center',
-              justify: 'center',
+              justifyContent: 'center',
               boxShadow: '0 0 15px rgba(243, 198, 66, 0.3)'
             }}>
               <Moon size={20} color="#070512" />
@@ -71,24 +71,24 @@ export const Footer: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.95rem', color: 'var(--text-muted)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
               <User size={18} color="var(--gold-primary)" />
-              <span style={{ color: '#fff', fontWeight: 700, fontSize: '1.05rem' }}>Sümeyra Topdaş</span>
+              <span style={{ color: '#fff', fontWeight: 700, fontSize: '1.05rem' }}>{astrologerProfile.name}</span>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
               <Mail size={18} color="var(--gold-primary)" />
               <a 
-                href="mailto:sumeyrastro@gmail.com" 
+                href={`mailto:${contactConfig.email}`}
                 style={{ color: 'var(--gold-primary)', textDecoration: 'none', fontWeight: 600, transition: 'var(--transition)' }}
                 onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
                 onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}
               >
-                sumeyrastro@gmail.com
+                {contactConfig.email}
               </a>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
               <MapPin size={18} color="var(--gold-primary)" />
-              <span>Nişantaşı, İstanbul / Online Randevu</span>
+              <span>{contactConfig.workingHours}</span>
             </div>
           </div>
 
@@ -100,17 +100,7 @@ export const Footer: React.FC = () => {
               className="btn-gold-outline"
               style={{ fontSize: '0.85rem', padding: '0.55rem 1.15rem', borderRadius: '25px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
             >
-              <InstagramIcon size={16} /> Instagram
-            </a>
-
-            <a 
-              href={TIKTOK_LINK} 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="btn-secondary"
-              style={{ fontSize: '0.85rem', padding: '0.55rem 1.15rem', borderRadius: '25px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
-            >
-              <TikTokIcon size={16} /> TikTok
+              <InstagramIcon size={16} /> @{contactConfig.instagramUsername.replace('@', '')}
             </a>
 
             <a 
@@ -141,22 +131,22 @@ export const Footer: React.FC = () => {
                 e.currentTarget.style.color = '#4ade80';
               }}
             >
-              <WhatsAppIcon size={16} /> WhatsApp
+              <WhatsAppIcon size={16} /> WhatsApp Destek
             </a>
           </div>
 
-          {isAdmin && (
-            <div style={{ marginTop: '1.5rem' }}>
-              <button 
-                onClick={() => setIsAdminPanelOpen(true)}
-                className="btn-gold-outline"
-                style={{ fontSize: '0.8rem', padding: '0.45rem 1rem', borderRadius: '20px' }}
-              >
-                <ShieldCheck size={14} />
-                Admin Paneli
-              </button>
-            </div>
-          )}
+
+          <div style={{ marginTop: '1.5rem' }}>
+            <button 
+              onClick={() => setIsAdminPanelOpen(true)}
+              className="btn-gold-outline"
+              style={{ fontSize: '0.8rem', padding: '0.45rem 1rem', borderRadius: '20px' }}
+            >
+              <ShieldCheck size={14} />
+              {isAdmin ? 'Admin Paneli 👑' : 'Yönetici Girişi (Admin Paneli) 👑'}
+            </button>
+          </div>
+
         </div>
       </div>
 

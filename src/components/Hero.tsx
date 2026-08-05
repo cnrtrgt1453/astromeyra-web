@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext';
 import { Sparkles, Star, Calendar, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export const Hero: React.FC = () => {
-  const { setIsAppointmentModalOpen, astrologerProfile, isAdmin } = useApp();
+  const { setIsAppointmentModalOpen, astrologerProfile, isAdmin, heroConfig } = useApp();
 
   const scrollToServices = () => {
     const el = document.getElementById('services');
@@ -15,7 +15,7 @@ export const Hero: React.FC = () => {
   return (
     <section style={{
       position: 'relative',
-      padding: '4rem clamp(1.25rem, 4vw, 4rem) 5rem',
+      padding: '3rem clamp(1.25rem, 4vw, 4rem) 5rem',
       width: '100%',
       maxWidth: '100%',
       margin: '0 auto',
@@ -26,17 +26,20 @@ export const Hero: React.FC = () => {
     }}>
       {/* Left Column: Text & CTAs */}
       <div>
-        <div className="badge-gold" style={{ marginBottom: '1.25rem' }}>
-          <Sparkles size={14} />
-          <span>Kişiselleştirilmiş Gökyüzü Rehberliği</span>
-        </div>
+        {/* Announcement Banner */}
+        {heroConfig.isBannerActive && (
+          <div className="badge-gold" style={{ marginBottom: '1.25rem', padding: '0.5rem 1.25rem', display: 'inline-flex' }}>
+            <Sparkles size={14} />
+            <span>{heroConfig.announcementBanner}</span>
+          </div>
+        )}
 
-        <h1 className="font-serif gradient-title" style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', lineHeight: 1.15, fontWeight: 700, marginBottom: '1.25rem' }}>
-          Geleceğinizi Yıldızların Işığında Keşfedin
+        <h1 className="font-serif gradient-title" style={{ fontSize: 'clamp(2.4rem, 4.5vw, 3.8rem)', lineHeight: 1.15, fontWeight: 700, marginBottom: '1.25rem' }}>
+          {heroConfig.title}
         </h1>
 
-        <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', marginBottom: '2rem', maxWidth: '540px' }}>
-          Doğum haritanızdaki saklı potansiyelleri, ilişki dinamiklerinizi ve yıllık transit döngülerinizi profesyonel astroloji danışmanlığı ile aydınlatın.
+        <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', marginBottom: '2rem', maxWidth: '540px', lineHeight: '1.6' }}>
+          {heroConfig.subtitle}
         </p>
 
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '3rem' }}>
@@ -47,7 +50,7 @@ export const Hero: React.FC = () => {
               style={{ padding: '0.9rem 2rem', fontSize: '1rem' }}
             >
               <Calendar size={18} />
-              Hemen Randevu Al
+              {heroConfig.primaryBtnText}
             </button>
           )}
           
@@ -56,10 +59,11 @@ export const Hero: React.FC = () => {
             className="btn-secondary" 
             style={{ padding: '0.9rem 1.75rem', fontSize: '1rem' }}
           >
-            Hizmetleri & Fiyatları Gör
+            {heroConfig.secondaryBtnText}
             <ArrowRight size={16} />
           </button>
         </div>
+
 
         {/* Stats Row */}
         <div style={{

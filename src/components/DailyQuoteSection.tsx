@@ -59,38 +59,73 @@ const PAST_30_QUOTES: DailyQuoteItem[] = [
   { id: 'q-30', date: '7 Temmuz 2026', shortDate: '7 Tem', tag: 'Kozmik Uyanış', author: 'Meyra Yıldız', content: 'Gökyüzündeki her yıldız senin içindeki potansiyelin bir yansımasıdır. Kendine inanmaktan vazgeçme.' }
 ];
 
+const ZODIAC_DETAILS: Record<string, { symbol: string }> = {
+  'Tüm Burçlar': { symbol: '✨' },
+  'Koç': { symbol: '♈' },
+  'Boğa': { symbol: '♉' },
+  'İkizler': { symbol: '♊' },
+  'Yengeç': { symbol: '♋' },
+  'Aslan': { symbol: '♌' },
+  'Başak': { symbol: '♍' },
+  'Terazi': { symbol: '♎' },
+  'Akrep': { symbol: '♏' },
+  'Yay': { symbol: '♐' },
+  'Oğlak': { symbol: '♑' },
+  'Kova': { symbol: '♒' },
+  'Balık': { symbol: '♓' }
+};
+
 export const DailyQuoteSection: React.FC = () => {
-  const { dailyQuote, isAdmin, setIsAdminPanelOpen, showToast } = useApp();
+  const { dailyQuote, isAdmin, setIsAdminPanelOpen, showToast, zodiacMessages, updateZodiacMessage } = useApp();
   const [selectedSign, setSelectedSign] = useState<string>('Tüm Burçlar');
   const [selectedQuoteIndex, setSelectedQuoteIndex] = useState<number>(0);
-  const [copied, setCopied] = useState(false);
+  const [copiedMain, setCopiedMain] = useState(false);
+  const [copiedZodiac, setCopiedZodiac] = useState(false);
   const [isInstagramModalOpen, setIsInstagramModalOpen] = useState(false);
+
+  // Admin Zodiac Edit Modal State
+  const [editingZodiacSign, setEditingZodiacSign] = useState<string | null>(null);
+  const [editZodiacQuote, setEditZodiacQuote] = useState('');
+  const [editZodiacFocus, setEditZodiacFocus] = useState('');
+  const [editZodiacColor, setEditZodiacColor] = useState('');
+  const [editZodiacNumber, setEditZodiacNumber] = useState<number>(7);
 
   const carouselRef = useRef<HTMLDivElement>(null);
 
   const activeQuoteItem = PAST_30_QUOTES[selectedQuoteIndex] || PAST_30_QUOTES[0];
 
-  const activeMessageData = ZODIAC_DAILY_MESSAGES[selectedSign] || ZODIAC_DAILY_MESSAGES['Tüm Burçlar'];
-  const displayQuoteText = selectedSign === 'Tüm Burçlar' ? (selectedQuoteIndex === 0 ? dailyQuote.content : activeQuoteItem.content) : activeMessageData.quote;
-  const displayAuthor = selectedSign === 'Tüm Burçlar' ? (selectedQuoteIndex === 0 ? dailyQuote.author : activeQuoteItem.author) : `${selectedSign} Burcu Günlük Kozmik Yorumu`;
-  const displayDate = selectedQuoteIndex === 0 ? dailyQuote.date : activeQuoteItem.date;
-  const displayTag = selectedQuoteIndex === 0 ? (dailyQuote.tag || 'Günün Sözü') : activeQuoteItem.tag;
+  const mainQuoteText = selectedQuoteIndex === 0 ? dailyQuote.content : activeQuoteItem.content;
+  const mainQuoteAuthor = selectedQuoteIndex === 0 ? dailyQuote.author : activeQuoteItem.author;
+  const mainQuoteDate = selectedQuoteIndex === 0 ? dailyQuote.date : activeQuoteItem.date;
+  const mainQuoteTag = selectedQuoteIndex === 0 ? (dailyQuote.tag || 'Günün Sözü') : activeQuoteItem.tag;
+
+  // Selected Zodiac Sign Message Data (Dynamic from AppContext / LocalStorage)
+  const activeMessageData = (zodiacMessages && zodiacMessages[selectedSign]) || ZODIAC_DAILY_MESSAGES[selectedSign] || ZODIAC_DAILY_MESSAGES['Tüm Burçlar'];
+
 
   const quoteForInstagram = {
     ...dailyQuote,
-    date: displayDate,
-    tag: displayTag,
-    content: displayQuoteText,
-    author: displayAuthor,
+    date: mainQuoteDate,
+    tag: selectedSign === 'Tüm Burçlar' ? mainQuoteTag : `${selectedSign} Burcu Yorumu`,
+    content: selectedSign === 'Tüm Burçlar' ? mainQuoteText : activeMessageData.quote,
+    author: selectedSign === 'Tüm Burçlar' ? mainQuoteAuthor : `${selectedSign} Burcu Günlük Kozmik Yorumu`,
     zodiacSign: selectedSign
   };
 
-  const handleCopyQuote = () => {
-    const textToCopy = `"${displayQuoteText}" - ${displayAuthor} (${displayDate})`;
+  const handleCopyMainQuote = () => {
+    const textToCopy = `"${mainQuoteText}" - ${mainQuoteAuthor} (${mainQuoteDate})`;
     navigator.clipboard.writeText(textToCopy);
-    setCopied(true);
-    showToast(`${selectedSign} günlük kozmik mesajı kopyalandı! ✨`);
-    setTimeout(() => setCopied(false), 3000);
+    setCopiedMain(true);
+    showToast('Günün astroloji sözü kopyalandı! ✨');
+    setTimeout(() => setCopiedMain(false), 3000);
+  };
+
+  const handleCopyZodiacQuote = () => {
+    const textToCopy = `"${activeMessageData.quote}" - ${selectedSign} Burcu Günlük Kozmik Yorumu (${mainQuoteDate})`;
+    navigator.clipboard.writeText(textToCopy);
+    setCopiedZodiac(true);
+    showToast(`${selectedSign} burcu günlük yorumu kopyalandı! ✨`);
+    setTimeout(() => setCopiedZodiac(false), 3000);
   };
 
   const scrollCarousel = (direction: 'left' | 'right') => {
@@ -112,7 +147,7 @@ export const DailyQuoteSection: React.FC = () => {
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
           <div className="badge-gold" style={{ marginBottom: '0.75rem' }}>
             <Sparkles size={14} />
-            <span>Günün Sözü & Astroloji Mesajı</span>
+            <span>Günün Sözü & Astroloji Rehberliği</span>
           </div>
           <h2 className="font-serif gradient-title" style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 700 }}>
             Günün Kozmik Rehberliği
@@ -219,7 +254,7 @@ export const DailyQuoteSection: React.FC = () => {
                     borderRadius: '14px',
                     padding: '0.75rem 0.85rem',
                     cursor: 'pointer',
-                    transition: 'all 0.2s ease',
+                    transition: 'all 0.22s ease',
                     boxShadow: isSelected ? '0 4px 18px rgba(243, 198, 66, 0.25)' : 'none'
                   }}
                 >
@@ -254,7 +289,7 @@ export const DailyQuoteSection: React.FC = () => {
           padding: 'clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 2.5rem)',
           maxWidth: '1100px',
           width: '100%',
-          margin: '0 auto',
+          margin: '0 auto 3.5rem auto',
           position: 'relative',
           background: 'linear-gradient(135deg, rgba(22, 17, 48, 0.85) 0%, rgba(38, 25, 74, 0.7) 100%)',
           border: '1px solid var(--border-gold)',
@@ -280,7 +315,7 @@ export const DailyQuoteSection: React.FC = () => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <Calendar size={14} />
-              {displayDate}
+              {mainQuoteDate}
             </span>
 
             <span style={{
@@ -291,7 +326,7 @@ export const DailyQuoteSection: React.FC = () => {
               borderRadius: '20px',
               border: '1px solid rgba(157, 78, 221, 0.4)'
             }}>
-              {selectedSign === 'Tüm Burçlar' ? displayTag : `${selectedSign} Burcu Yorumu`}
+              {mainQuoteTag}
             </span>
           </div>
 
@@ -305,36 +340,15 @@ export const DailyQuoteSection: React.FC = () => {
             position: 'relative',
             padding: '0 1rem'
           }}>
-            "{displayQuoteText}"
+            "{mainQuoteText}"
           </blockquote>
 
-          {selectedSign !== 'Tüm Burçlar' && (
-            <div style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '1rem',
-              flexWrap: 'wrap',
-              marginBottom: '1.5rem',
-              fontSize: '0.825rem'
-            }}>
-              <span style={{ background: 'rgba(255,255,255,0.06)', padding: '0.35rem 0.75rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-muted)' }}>
-                🎯 Odak: <strong style={{ color: '#fff' }}>{activeMessageData.focus}</strong>
-              </span>
-              <span style={{ background: 'rgba(255,255,255,0.06)', padding: '0.35rem 0.75rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-muted)' }}>
-                🎨 Uğurlu Rengi: <strong style={{ color: 'var(--gold-primary)' }}>{activeMessageData.luckyColor}</strong>
-              </span>
-              <span style={{ background: 'rgba(255,255,255,0.06)', padding: '0.35rem 0.75rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-muted)' }}>
-                🔢 Şanslı Sayısı: <strong style={{ color: '#d8b4fe' }}>{activeMessageData.luckyNumber}</strong>
-              </span>
-            </div>
-          )}
-
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <div style={{ color: 'var(--gold-primary)', fontWeight: 600, fontSize: '1rem' }}>
-              {displayAuthor}
+            <div style={{ color: 'var(--gold-primary)', fontWeight: 600, fontSize: '1.05rem' }}>
+              {mainQuoteAuthor}
             </div>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-              ✦ Seçili Burç: <strong style={{ color: '#fff' }}>{selectedSign}</strong>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+              Baş Astrolog & Gökyüzü Rehberi
             </div>
           </div>
 
@@ -357,12 +371,12 @@ export const DailyQuoteSection: React.FC = () => {
             </button>
 
             <button 
-              onClick={handleCopyQuote}
+              onClick={handleCopyMainQuote}
               className="btn-gold-outline"
               style={{ fontSize: '0.85rem' }}
             >
-              {copied ? <Check size={16} color="#4ade80" /> : <Share2 size={16} />}
-              {copied ? 'Kopyalandı!' : 'Metni Kopyala'}
+              {copiedMain ? <Check size={16} color="#4ade80" /> : <Share2 size={16} />}
+              {copiedMain ? 'Kopyalandı!' : 'Sözü Kopyala'}
             </button>
 
             {isAdmin && (
@@ -378,40 +392,291 @@ export const DailyQuoteSection: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ marginTop: '2.5rem', textAlign: 'center' }}>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
-            Burcunuzu seçin:
+        {/* 2. ZODIAC SELECTION AREA & DEDICATED HOROSCOPE CARD BELOW */}
+        <div style={{ textAlign: 'center' }}>
+          <div className="badge-gold" style={{ marginBottom: '1rem', padding: '0.4rem 1.25rem', display: 'inline-flex' }}>
+            <Sparkles size={14} />
+            <span>Burçlara Özel Günlük Yorumlar</span>
+          </div>
+
+          <h3 className="font-serif" style={{ fontSize: '1.6rem', color: '#fff', marginBottom: '0.5rem', fontWeight: 600 }}>
+            Burcunuzu Seçin ve Günlük Kozmik Yorumunuzu Okuyun
+          </h3>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+            Aşağıdaki burç butonlarına tıklayarak seçtiğiniz burcun özel yorumunu hemen altında inceleyebilirsiniz.
           </p>
+
+          {/* Zodiac Buttons Bar with Symbols */}
           <div style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: '0.5rem',
+            gap: '0.6rem',
             justifyContent: 'center',
-            maxWidth: '900px',
-            margin: '0 auto'
+            maxWidth: '960px',
+            margin: '0 auto 2.25rem auto'
           }}>
-            {ZODIAC_SIGNS.map(sign => (
-              <button
-                key={sign}
-                onClick={() => setSelectedSign(sign)}
-                style={{
-                  background: selectedSign === sign ? 'linear-gradient(135deg, #f3c642, #c49619)' : 'rgba(255, 255, 255, 0.05)',
-                  color: selectedSign === sign ? '#070512' : 'var(--text-muted)',
-                  fontWeight: selectedSign === sign ? 700 : 400,
-                  border: selectedSign === sign ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
-                  padding: '0.4rem 1rem',
-                  borderRadius: '20px',
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  transition: 'var(--transition)'
-                }}
+            {ZODIAC_SIGNS.map(sign => {
+              const isSelected = selectedSign === sign;
+              const symbol = ZODIAC_DETAILS[sign]?.symbol || '✨';
+              return (
+                <button
+                  key={sign}
+                  onClick={() => setSelectedSign(sign)}
+                  style={{
+                    background: isSelected 
+                      ? 'linear-gradient(135deg, #f3c642 0%, #c49619 100%)' 
+                      : 'rgba(255, 255, 255, 0.05)',
+                    color: isSelected ? '#070512' : 'var(--text-muted)',
+                    fontWeight: isSelected ? 700 : 500,
+                    border: isSelected ? 'none' : '1px solid rgba(255, 255, 255, 0.12)',
+                    padding: '0.5rem 1.15rem',
+                    borderRadius: '25px',
+                    fontSize: '0.9rem',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    transition: 'all 0.22s ease',
+                    boxShadow: isSelected ? '0 4px 18px rgba(243, 198, 66, 0.35)' : 'none'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isSelected) {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
+                      e.currentTarget.style.color = '#fff';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isSelected) {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                      e.currentTarget.style.color = 'var(--text-muted)';
+                    }
+                  }}
+                >
+                  <span style={{ fontSize: '1.05rem' }}>{symbol}</span>
+                  <span>{sign}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* DEDICATED ZODIAC HOROSCOPE CARD (Rendered DIRECTLY BELOW Zodiac Buttons) */}
+          <div className="glass-card" style={{
+            maxWidth: '920px',
+            width: '100%',
+            margin: '0 auto',
+            padding: '2.25rem 2rem',
+            textAlign: 'center',
+            background: 'linear-gradient(135deg, rgba(28, 20, 52, 0.9) 0%, rgba(14, 10, 30, 0.95) 100%)',
+            border: '1.5px solid var(--border-gold)',
+            borderRadius: '24px',
+            boxShadow: '0 12px 35px rgba(0,0,0,0.5), 0 0 25px rgba(243, 198, 66, 0.15)',
+            transition: 'all 0.3s ease'
+          }}>
+            {/* Header Badge with Zodiac Symbol */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
+              <div style={{
+                fontSize: '1.85rem',
+                width: '52px',
+                height: '52px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #f3c642, #9d4edd)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#070512',
+                boxShadow: '0 0 20px rgba(243, 198, 66, 0.45)'
+              }}>
+                {ZODIAC_DETAILS[selectedSign]?.symbol || '✨'}
+              </div>
+              <h3 className="font-serif gradient-title" style={{ fontSize: '1.75rem', margin: 0, fontWeight: 700 }}>
+                {selectedSign === 'Tüm Burçlar' ? '✨ Tüm Burçlar İçin Kozmik Etkiler' : `${selectedSign} Burcu Günlük Kozmik Yorumu`}
+              </h3>
+            </div>
+
+            {/* Horoscope Text */}
+            <blockquote className="font-serif" style={{
+              fontSize: '1.2rem',
+              lineHeight: 1.65,
+              color: '#fff',
+              fontStyle: 'italic',
+              maxWidth: '780px',
+              margin: '0 auto 1.75rem auto',
+              padding: '0 1rem'
+            }}>
+              "{activeMessageData.quote}"
+            </blockquote>
+
+            {/* Zodiac Focus, Lucky Color & Lucky Number Badges */}
+            {selectedSign !== 'Tüm Burçlar' && (
+              <div style={{
+                display: 'flex',
+                justify: 'center',
+                gap: '0.85rem',
+                flexWrap: 'wrap',
+                marginBottom: '1.75rem',
+                fontSize: '0.85rem'
+              }}>
+                <span style={{
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  padding: '0.45rem 1rem',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  color: 'var(--text-muted)'
+                }}>
+                  🎯 Odak: <strong style={{ color: '#fff' }}>{activeMessageData.focus}</strong>
+                </span>
+
+                <span style={{
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  padding: '0.45rem 1rem',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  color: 'var(--text-muted)'
+                }}>
+                  🎨 Uğurlu Rengi: <strong style={{ color: 'var(--gold-primary)' }}>{activeMessageData.luckyColor}</strong>
+                </span>
+
+                <span style={{
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  padding: '0.45rem 1rem',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  color: 'var(--text-muted)'
+                }}>
+                  🔢 Şanslı Sayısı: <strong style={{ color: '#d8b4fe' }}>{activeMessageData.luckyNumber}</strong>
+                </span>
+              </div>
+            )}
+
+            {/* Zodiac Horoscope Actions */}
+            <div style={{
+              display: 'flex',
+              justify: 'center',
+              alignItems: 'center',
+              gap: '1rem',
+              flexWrap: 'wrap',
+              paddingTop: '1.25rem',
+              borderTop: '1px solid rgba(255, 255, 255, 0.08)'
+            }}>
+              <button 
+                onClick={handleCopyZodiacQuote}
+                className="btn-gold-outline"
+                style={{ fontSize: '0.85rem', padding: '0.55rem 1.35rem' }}
               >
-                {sign}
+                {copiedZodiac ? <Check size={16} color="#4ade80" /> : <Share2 size={16} />}
+                {copiedZodiac ? 'Kopyalandı!' : `${selectedSign} Yorumunu Kopyala`}
               </button>
-            ))}
+
+              <button 
+                onClick={() => setIsInstagramModalOpen(true)}
+                className="btn-secondary"
+                style={{ fontSize: '0.85rem', padding: '0.55rem 1.35rem' }}
+              >
+                <InstagramIcon size={16} />
+                Görsel Oluştur
+              </button>
+
+              {isAdmin && (
+                <button 
+                  onClick={() => {
+                    setEditingZodiacSign(selectedSign);
+                    setEditZodiacQuote(activeMessageData.quote);
+                    setEditZodiacFocus(activeMessageData.focus);
+                    setEditZodiacColor(activeMessageData.luckyColor);
+                    setEditZodiacNumber(activeMessageData.luckyNumber);
+                  }}
+                  className="btn-secondary"
+                  style={{ fontSize: '0.85rem', padding: '0.55rem 1.35rem', borderColor: 'var(--purple-accent)', color: '#d8b4fe' }}
+                >
+                  <Edit3 size={16} color="var(--purple-accent)" />
+                  Burç Yorumunu Düzenle (Admin)
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Admin Zodiac Edit Modal */}
+      {editingZodiacSign && (
+        <div className="modal-overlay" onClick={() => setEditingZodiacSign(null)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '540px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h3 className="font-serif gradient-title" style={{ fontSize: '1.4rem', margin: 0 }}>
+                🔮 {editingZodiacSign} Burcu Günlük Yorumunu Düzenle
+              </h3>
+              <button onClick={() => setEditingZodiacSign(null)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+                <Check size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              updateZodiacMessage(editingZodiacSign, {
+                quote: editZodiacQuote,
+                focus: editZodiacFocus,
+                luckyColor: editZodiacColor,
+                luckyNumber: Number(editZodiacNumber)
+              });
+              setEditingZodiacSign(null);
+            }}>
+              <div className="form-group">
+                <label className="form-label">Günlük Yorum Metni</label>
+                <textarea 
+                  className="form-textarea"
+                  rows={4}
+                  value={editZodiacQuote}
+                  onChange={e => setEditZodiacQuote(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Günün Odak Noktası</label>
+                <input 
+                  type="text"
+                  className="form-input"
+                  value={editZodiacFocus}
+                  onChange={e => setEditZodiacFocus(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Uğurlu Rengi</label>
+                  <input 
+                    type="text"
+                    className="form-input"
+                    value={editZodiacColor}
+                    onChange={e => setEditZodiacColor(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Şanslı Sayısı</label>
+                  <input 
+                    type="number"
+                    className="form-input"
+                    value={editZodiacNumber}
+                    onChange={e => setEditZodiacNumber(Number(e.target.value))}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+                <button type="button" className="btn-secondary" onClick={() => setEditingZodiacSign(null)} style={{ flex: 1, justifyContent: 'center' }}>
+                  İptal
+                </button>
+                <button type="submit" className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
+                  <Sparkles size={16} /> Güncelle ve Kaydet
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <InstagramShareModal 
         isOpen={isInstagramModalOpen}
@@ -421,3 +686,5 @@ export const DailyQuoteSection: React.FC = () => {
     </>
   );
 };
+
+

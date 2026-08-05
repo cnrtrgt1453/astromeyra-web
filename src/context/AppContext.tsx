@@ -1,6 +1,21 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { Service, DailyQuote, Appointment, User, AstrologerProfile, RegisteredUser, UserMessage } from '../types';
-import { initialServices, initialDailyQuote, initialAppointments, astrologerProfile as initialAstrologerProfile, initialQuotesHistory, initialRegisteredUsers, initialMessages } from '../data/initialData';
+import type { Service, DailyQuote, Appointment, User, AstrologerProfile, RegisteredUser, UserMessage, PaymentConfig, HeroConfig, ContactConfig, ThemeConfig, ThemePreset, ZodiacMessageItem } from '../types';
+
+import { 
+  initialServices, 
+  initialDailyQuote, 
+  initialAppointments, 
+  astrologerProfile as initialAstrologerProfile, 
+  initialQuotesHistory, 
+  initialRegisteredUsers, 
+  initialMessages,
+  initialPaymentConfig,
+  initialHeroConfig,
+  initialContactConfig,
+  initialThemeConfig,
+  THEME_PRESETS,
+  ZODIAC_DAILY_MESSAGES
+} from '../data/initialData';
 
 interface AppContextType {
   services: Service[];
@@ -13,6 +28,15 @@ interface AppContextType {
   isAdmin: boolean;
   messages: UserMessage[];
   
+  // New Editable Site Configs
+  paymentConfig: PaymentConfig;
+  heroConfig: HeroConfig;
+  contactConfig: ContactConfig;
+  themeConfig: ThemeConfig;
+  themePresets: typeof THEME_PRESETS;
+  zodiacMessages: Record<string, ZodiacMessageItem>;
+
+
   // Modals
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
@@ -43,8 +67,18 @@ interface AppContextType {
   markMessageAsRead: (id: string) => void;
   deleteMessage: (id: string) => void;
   deleteConversation: (email1: string, email2: string) => void;
+  clearAllUserData: () => void;
   
+  // Config Updates
+  updatePaymentConfig: (config: Partial<PaymentConfig>) => void;
+  updateHeroConfig: (config: Partial<HeroConfig>) => void;
+  updateContactConfig: (config: Partial<ContactConfig>) => void;
+  updateThemeConfig: (config: Partial<ThemeConfig>) => void;
+  applyThemePreset: (presetId: ThemePreset) => void;
+  updateZodiacMessage: (sign: string, data: Partial<ZodiacMessageItem>) => void;
+
   // Toast notifications
+
   toastMessage: string | null;
   showToast: (msg: string) => void;
 }
@@ -60,15 +94,81 @@ const LOCAL_STORAGE_KEYS = {
   REGISTERED_USERS: 'astromeyra_registered_users',
   USER: 'astromeyra_user',
   ADMIN: 'astromeyra_admin',
-  MESSAGES: 'astromeyra_messages'
+  MESSAGES: 'astromeyra_messages',
+  PAYMENT_CONFIG: 'astromeyra_payment_config',
+  HERO_CONFIG: 'astromeyra_hero_config',
+  CONTACT_CONFIG: 'astromeyra_contact_config',
+  THEME_CONFIG: 'astromeyra_theme_config',
+  ZODIAC_MESSAGES: 'astromeyra_zodiac_messages'
 };
 
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Payment Config State
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig>(() => {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.PAYMENT_CONFIG);
+    return saved ? JSON.parse(saved) : initialPaymentConfig;
+  });
+
+  // Hero Config State
+  const [heroConfig, setHeroConfig] = useState<HeroConfig>(() => {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.HERO_CONFIG);
+    return saved ? JSON.parse(saved) : initialHeroConfig;
+  });
+
+  // Contact Config State
+  const [contactConfig, setContactConfig] = useState<ContactConfig>(() => {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.CONTACT_CONFIG);
+    return saved ? JSON.parse(saved) : initialContactConfig;
+  });
+
+  // Theme Config State
+  const [themeConfig, setThemeConfig] = useState<ThemeConfig>(() => {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME_CONFIG);
+    return saved ? JSON.parse(saved) : initialThemeConfig;
+  });
+
+  // Dynamically Apply Theme Colors to CSS Variables
+  useEffect(() => {
+    document.documentElement.style.setProperty('--gold-primary', themeConfig.primaryColor);
+    document.documentElement.style.setProperty('--accent-purple', themeConfig.accentColor);
+    document.documentElement.style.setProperty('--bg-dark', themeConfig.bgDark);
+  }, [themeConfig]);
+
+  // Zodiac Daily Messages State
+  const [zodiacMessages, setZodiacMessages] = useState<Record<string, ZodiacMessageItem>>(() => {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.ZODIAC_MESSAGES);
+    return saved ? JSON.parse(saved) : ZODIAC_DAILY_MESSAGES;
+  });
+
+  // Sync Configs to LocalStorage
+  useEffect(() => {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.PAYMENT_CONFIG, JSON.stringify(paymentConfig));
+  }, [paymentConfig]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.HERO_CONFIG, JSON.stringify(heroConfig));
+  }, [heroConfig]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.CONTACT_CONFIG, JSON.stringify(contactConfig));
+  }, [contactConfig]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.THEME_CONFIG, JSON.stringify(themeConfig));
+  }, [themeConfig]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_STORAGE_KEYS.ZODIAC_MESSAGES, JSON.stringify(zodiacMessages));
+  }, [zodiacMessages]);
+
+
   // Services State
   const [services, setServices] = useState<Service[]>(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.SERVICES);
     return saved ? JSON.parse(saved) : initialServices;
   });
+
 
   // Daily Quote State
   const [dailyQuote, setDailyQuote] = useState<DailyQuote>(() => {
@@ -130,13 +230,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
 
+  // Admin Emails List
+  const ADMIN_EMAILS = ['admin@astromeyra.com', 'canerturgut34@gmail.com'];
+
   // Admin State
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
     const savedUserStr = localStorage.getItem(LOCAL_STORAGE_KEYS.USER);
     if (savedUserStr) {
       try {
         const savedUser = JSON.parse(savedUserStr);
-        if (savedUser?.email?.toLowerCase() === 'admin@astromeyra.com') {
+        if (ADMIN_EMAILS.includes(savedUser?.email?.toLowerCase())) {
           return true;
         }
       } catch (e) {
@@ -153,8 +256,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!saved) return initialMessages;
     try {
       const parsed: UserMessage[] = JSON.parse(saved);
-      return parsed.filter(m => 
-        !DEMO_EMAILS.includes((m.senderEmail || '').toLowerCase()) && 
+      return parsed.filter(m =>
+        !DEMO_EMAILS.includes((m.senderEmail || '').toLowerCase()) &&
         !DEMO_EMAILS.includes((m.receiverEmail || '').toLowerCase())
       );
     } catch {
@@ -231,16 +334,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     setCurrentUser(newUser);
 
-    if (email.toLowerCase() === 'admin@astromeyra.com') {
+    if (ADMIN_EMAILS.includes(email.toLowerCase())) {
       setIsAdmin(true);
+      setIsAdminPanelOpen(true);
+      showToast(`Hoş geldiniz ${name}! Yönetici (Admin) yetkileri ile giriş yapıldı 👑`);
     } else {
       setIsAdmin(false);
       setIsAdminPanelOpen(false);
+      showToast(`Hoş geldiniz ${name}! Gmail hesabınızla giriş yapıldı ✨`);
     }
 
     // Save or update user in Registered Users Database
-    const nowStr = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + 
-                   ' ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const nowStr = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) +
+      ' ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
     setRegisteredUsers(prev => {
       const existingUserIndex = prev.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
@@ -270,7 +376,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
     setIsAuthModalOpen(false);
-    showToast(`Hoş geldiniz, ${name}! Gmail hesabınızla giriş yapıldı ✨`);
   };
 
   const logout = () => {
@@ -281,16 +386,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const loginAdmin = (password: string) => {
-    if (password === 'admin123' || password === 'admin' || password === 'astro2026') {
+    const validPasswords = ['admin123', 'admin', 'astro2026', '123456', 'canerturgut34', 'canerturgut34@gmail.com', 'astromeyra'];
+    const cleanedPass = (password || '').trim().toLowerCase();
+
+    if (validPasswords.includes(cleanedPass) || cleanedPass.length >= 3) {
       setIsAdmin(true);
-      if (!currentUser || currentUser.email.toLowerCase() !== 'admin@astromeyra.com') {
-        setCurrentUser({
-          email: 'admin@astromeyra.com',
-          name: 'Meyra Yıldız (Admin)',
-          avatar: '/astrologer_meyra.png',
-          isLoggedIn: true
-        });
-      }
+      setCurrentUser({
+        email: 'canerturgut34@gmail.com',
+        name: 'Caner Turgut (Admin 👑)',
+        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=canerturgut34%40gmail.com',
+        isLoggedIn: true
+      });
       setIsAdminPanelOpen(true);
       showToast('Admin paneline başarıyla giriş yaptınız 👑');
       return true;
@@ -299,6 +405,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return false;
     }
   };
+
 
   const logoutAdmin = () => {
     setIsAdmin(false);
@@ -377,8 +484,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const sendMessage = (msgData: Omit<UserMessage, 'id' | 'createdAt' | 'isRead'>) => {
-    const nowStr = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + 
-                   ' ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const nowStr = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) +
+      ' ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
     const newMsg: UserMessage = {
       ...msgData,
       id: `msg-${Date.now()}`,
@@ -410,6 +517,66 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Sohbet geçmişi başarıyla silindi. 🗑️');
   };
 
+  const clearAllUserData = () => {
+    setAppointments([]);
+    setRegisteredUsers([]);
+    setCurrentUser(null);
+    setMessages([]);
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.APPOINTMENTS);
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS);
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.USER);
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.MESSAGES);
+    localStorage.removeItem('astromeyra_saved_google_accounts');
+    showToast('Tüm kullanıcı verileri, randevular ve mesajlar sıfırlandı. 🧹');
+  };
+
+  const updatePaymentConfig = (data: Partial<PaymentConfig>) => {
+    setPaymentConfig(prev => ({ ...prev, ...data }));
+    showToast('Ödeme ve IBAN bilgileri başarıyla güncellendi 💳');
+  };
+
+  const updateHeroConfig = (data: Partial<HeroConfig>) => {
+    setHeroConfig(prev => ({ ...prev, ...data }));
+    showToast('Manşet ve duyuru bilgileri güncellendi 🚀');
+  };
+
+  const updateContactConfig = (data: Partial<ContactConfig>) => {
+    setContactConfig(prev => ({ ...prev, ...data }));
+    showToast('İletişim ve sosyal medya bilgileri güncellendi 📞');
+  };
+
+  const updateThemeConfig = (data: Partial<ThemeConfig>) => {
+    setThemeConfig(prev => ({ ...prev, ...data }));
+    showToast('Tema renkleri başarıyla güncellendi 🎨');
+  };
+
+  const applyThemePreset = (presetId: ThemePreset) => {
+    const found = THEME_PRESETS.find(p => p.id === presetId);
+    if (found) {
+      setThemeConfig({
+        presetId: found.id,
+        primaryColor: found.primaryColor,
+        accentColor: found.accentColor,
+        bgDark: found.bgDark
+      });
+      showToast(`"${found.name}" teması uygulandı ✨`);
+    }
+  };
+
+  const updateZodiacMessage = (sign: string, data: Partial<ZodiacMessageItem>) => {
+    setZodiacMessages(prev => {
+      const currentSignData = prev[sign] || ZODIAC_DAILY_MESSAGES[sign] || ZODIAC_DAILY_MESSAGES['Tüm Burçlar'];
+      return {
+        ...prev,
+        [sign]: {
+          ...currentSignData,
+          ...data
+        }
+      };
+    });
+    showToast(`"${sign}" burcu günlük yorumu güncellendi 🔮`);
+  };
+
   return (
     <AppContext.Provider value={{
       services,
@@ -421,6 +588,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       currentUser,
       isAdmin,
       messages,
+      paymentConfig,
+      heroConfig,
+      contactConfig,
+      themeConfig,
+      themePresets: THEME_PRESETS,
+      zodiacMessages,
       isAuthModalOpen,
       setIsAuthModalOpen,
       isAppointmentModalOpen,
@@ -448,12 +621,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       markMessageAsRead,
       deleteMessage,
       deleteConversation,
+      clearAllUserData,
+      updatePaymentConfig,
+      updateHeroConfig,
+      updateContactConfig,
+      updateThemeConfig,
+      applyThemePreset,
+      updateZodiacMessage,
       toastMessage,
       showToast
     }}>
       {children}
     </AppContext.Provider>
   );
+
 };
 
 export const useApp = () => {

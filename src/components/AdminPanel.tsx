@@ -61,10 +61,24 @@ export const AdminPanel: React.FC = () => {
     sendMessage,
     markMessageAsRead,
     deleteMessage,
-    deleteConversation
+    deleteConversation,
+    clearAllUserData,
+    paymentConfig,
+    heroConfig,
+    contactConfig,
+    themeConfig,
+    themePresets,
+    updatePaymentConfig,
+    updateHeroConfig,
+    updateContactConfig,
+    updateThemeConfig,
+    applyThemePreset,
+    zodiacMessages,
+    updateZodiacMessage
   } = useApp();
 
-  const [activeTab, setActiveTab] = useState<'quote' | 'history' | 'profile' | 'services' | 'appointments' | 'users' | 'messages' | 'stats'>('quote');
+  const [activeTab, setActiveTab] = useState<'quote' | 'history' | 'profile' | 'services' | 'appointments' | 'users' | 'messages' | 'stats' | 'siteSettings' | 'paymentSettings' | 'themeSettings' | 'zodiacMessages'>('quote');
+
   const [userSearch, setUserSearch] = useState('');
 
   // Admin Send Message Modal State
@@ -209,6 +223,62 @@ export const AdminPanel: React.FC = () => {
   const [serviceFeaturesText, setServiceFeaturesText] = useState('');
   const [servicePopular, setServicePopular] = useState(false);
 
+  // Hero & Announcement Form State
+  const [heroTitle, setHeroTitle] = useState(heroConfig.title);
+  const [heroSubtitle, setHeroSubtitle] = useState(heroConfig.subtitle);
+  const [announcementBanner, setAnnouncementBanner] = useState(heroConfig.announcementBanner);
+  const [isBannerActive, setIsBannerActive] = useState(heroConfig.isBannerActive);
+  const [primaryBtnText, setPrimaryBtnText] = useState(heroConfig.primaryBtnText);
+  const [secondaryBtnText, setSecondaryBtnText] = useState(heroConfig.secondaryBtnText);
+
+  // Contact & Social Form State
+  const [whatsappNumber, setWhatsappNumber] = useState(contactConfig.whatsappNumber);
+  const [instagramUsername, setInstagramUsername] = useState(contactConfig.instagramUsername);
+  const [contactEmail, setContactEmail] = useState(contactConfig.email);
+  const [contactPhone, setContactPhone] = useState(contactConfig.phone);
+  const [workingHours, setWorkingHours] = useState(contactConfig.workingHours);
+
+  // Payment & IBAN Form State
+  const [bankName, setBankName] = useState(paymentConfig.bankName);
+  const [iban, setIban] = useState(paymentConfig.iban);
+  const [accountHolder, setAccountHolder] = useState(paymentConfig.accountHolder);
+  const [paymentInstructions, setPaymentInstructions] = useState(paymentConfig.paymentInstructions);
+
+  // Theme Form State
+  const [themePrimaryColor, setThemePrimaryColor] = useState(themeConfig.primaryColor);
+  const [themeAccentColor, setThemeAccentColor] = useState(themeConfig.accentColor);
+  const [themeBgDark, setThemeBgDark] = useState(themeConfig.bgDark);
+
+  // Zodiac Messages Admin Tab Form State
+  const [adminSelectedZodiacSign, setAdminSelectedZodiacSign] = useState<string>('Koç');
+  const [adminZodiacQuote, setAdminZodiacQuote] = useState<string>('');
+  const [adminZodiacFocus, setAdminZodiacFocus] = useState<string>('');
+  const [adminZodiacColor, setAdminZodiacColor] = useState<string>('');
+  const [adminZodiacNumber, setAdminZodiacNumber] = useState<number>(1);
+
+  // Sync state when admin changes selected sign tab
+  useEffect(() => {
+    const current = zodiacMessages[adminSelectedZodiacSign];
+    if (current) {
+      setAdminZodiacQuote(current.quote);
+      setAdminZodiacFocus(current.focus);
+      setAdminZodiacColor(current.luckyColor);
+      setAdminZodiacNumber(current.luckyNumber);
+    }
+  }, [adminSelectedZodiacSign, zodiacMessages]);
+
+  const handleAdminZodiacSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateZodiacMessage(adminSelectedZodiacSign, {
+      quote: adminZodiacQuote,
+      focus: adminZodiacFocus,
+      luckyColor: adminZodiacColor,
+      luckyNumber: Number(adminZodiacNumber)
+    });
+  };
+
+
+
   // useMemo must be called before early return (Rules of Hooks)
   const filteredUsers = useMemo(() => registeredUsers.filter(u =>
     u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
@@ -240,6 +310,45 @@ export const AdminPanel: React.FC = () => {
       totalConsultations: Number(profileConsultations)
     });
   };
+
+  const handleSiteSettingsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateHeroConfig({
+      title: heroTitle,
+      subtitle: heroSubtitle,
+      announcementBanner,
+      isBannerActive,
+      primaryBtnText,
+      secondaryBtnText
+    });
+    updateContactConfig({
+      whatsappNumber,
+      instagramUsername,
+      email: contactEmail,
+      phone: contactPhone,
+      workingHours
+    });
+  };
+
+  const handlePaymentSettingsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updatePaymentConfig({
+      bankName,
+      iban,
+      accountHolder,
+      paymentInstructions
+    });
+  };
+
+  const handleThemeSettingsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateThemeConfig({
+      primaryColor: themePrimaryColor,
+      accentColor: themeAccentColor,
+      bgDark: themeBgDark
+    });
+  };
+
 
   // Handle Thread Message Send
   const handleSendThreadMessage = (e: React.FormEvent) => {
@@ -630,10 +739,187 @@ export const AdminPanel: React.FC = () => {
           >
             <BarChart3 size={16} /> Gelir & İstatistik
           </button>
+
+          <button 
+            onClick={() => setActiveTab('siteSettings')}
+            style={{
+              background: activeTab === 'siteSettings' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
+              color: activeTab === 'siteSettings' ? '#000' : '#fff',
+              fontWeight: activeTab === 'siteSettings' ? 700 : 500,
+              border: 'none',
+              padding: '0.5rem 1rem',
+              borderRadius: '20px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontSize: '0.85rem'
+            }}
+          >
+            <Sparkles size={16} /> Manşet & Duyurular
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('paymentSettings')}
+            style={{
+              background: activeTab === 'paymentSettings' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
+              color: activeTab === 'paymentSettings' ? '#000' : '#fff',
+              fontWeight: activeTab === 'paymentSettings' ? 700 : 500,
+              border: 'none',
+              padding: '0.5rem 1rem',
+              borderRadius: '20px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontSize: '0.85rem'
+            }}
+          >
+            <CreditCard size={16} /> Banka & IBAN
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('themeSettings')}
+            style={{
+              background: activeTab === 'themeSettings' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
+              color: activeTab === 'themeSettings' ? '#000' : '#fff',
+              fontWeight: activeTab === 'themeSettings' ? 700 : 500,
+              border: 'none',
+              padding: '0.5rem 1rem',
+              borderRadius: '20px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontSize: '0.85rem'
+            }}
+          >
+            <Edit size={16} /> Tema & Renkler
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('zodiacMessages')}
+            style={{
+              background: activeTab === 'zodiacMessages' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
+              color: activeTab === 'zodiacMessages' ? '#000' : '#fff',
+              fontWeight: activeTab === 'zodiacMessages' ? 700 : 500,
+              border: 'none',
+              padding: '0.5rem 1rem',
+              borderRadius: '20px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontSize: '0.85rem'
+            }}
+          >
+            <Sparkles size={16} /> 12 Burç Yorumları
+          </button>
+
         </div>
+
+        {/* TAB 12: ZODIAC MESSAGES EDITING */}
+        {activeTab === 'zodiacMessages' && (
+          <div className="glass-card" style={{ padding: '2rem' }}>
+            <div style={{ marginBottom: '1.5rem', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '1rem' }}>
+              <h3 className="font-serif gradient-title" style={{ fontSize: '1.5rem', margin: 0, fontWeight: 700 }}>
+                🔮 12 Burç Günlük Yorumları Yönetimi
+              </h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginTop: '0.35rem' }}>
+                Sitede ziyaretçilerin göreceği 12 burcun günlük yorum metnini, odak noktasını, uğurlu rengini ve şanslı sayısını doğrudan buradan güncelleyebilirsiniz.
+              </p>
+            </div>
+
+            {/* Sign Selection Pills */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '2rem' }}>
+              {ZODIAC_SIGNS.map(sign => {
+                const isSelected = adminSelectedZodiacSign === sign;
+                return (
+                  <button
+                    key={sign}
+                    type="button"
+                    onClick={() => setAdminSelectedZodiacSign(sign)}
+                    style={{
+                      background: isSelected ? 'linear-gradient(135deg, #f3c642, #c49619)' : 'rgba(255, 255, 255, 0.05)',
+                      color: isSelected ? '#070512' : '#fff',
+                      fontWeight: isSelected ? 700 : 500,
+                      border: isSelected ? 'none' : '1px solid rgba(255, 255, 255, 0.15)',
+                      padding: '0.45rem 1rem',
+                      borderRadius: '20px',
+                      cursor: 'pointer',
+                      fontSize: '0.85rem'
+                    }}
+                  >
+                    {sign}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Form for selected sign */}
+            <form onSubmit={handleAdminZodiacSubmit} style={{ maxWidth: '650px' }}>
+              <div className="form-group">
+                <label className="form-label" style={{ fontWeight: 600, color: 'var(--gold-primary)' }}>
+                  {adminSelectedZodiacSign} Burcu Günlük Kozmik Yorum Metni
+                </label>
+                <textarea
+                  className="form-textarea"
+                  rows={4}
+                  value={adminZodiacQuote}
+                  onChange={e => setAdminZodiacQuote(e.target.value)}
+                  placeholder={`${adminSelectedZodiacSign} burcu için günlük yorum yazın...`}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Günün Odak Noktası</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={adminZodiacFocus}
+                  onChange={e => setAdminZodiacFocus(e.target.value)}
+                  placeholder="Örn: Kariyer, Denge ve Şifa"
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Uğurlu Rengi</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={adminZodiacColor}
+                    onChange={e => setAdminZodiacColor(e.target.value)}
+                    placeholder="Örn: Zümrüt Yeşili"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Şanslı Sayısı</label>
+                  <input
+                    type="number"
+                    className="form-input"
+                    value={adminZodiacNumber}
+                    onChange={e => setAdminZodiacNumber(Number(e.target.value))}
+                    placeholder="Örn: 7"
+                    required
+                  />
+                </div>
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ marginTop: '1rem', width: '100%', justifyContent: 'center' }}>
+                <Sparkles size={16} /> {adminSelectedZodiacSign} Burcu Yorumunu Kaydet
+              </button>
+            </form>
+          </div>
+        )}
 
         {/* TAB 1: POST DAILY QUOTE */}
         {activeTab === 'quote' && (
+
           <div>
             <div style={{ background: 'rgba(157, 78, 221, 0.1)', padding: '1rem', borderRadius: '12px', marginBottom: '1.25rem', border: '1px solid rgba(157, 78, 221, 0.3)' }}>
               <h3 style={{ fontSize: '1.1rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
@@ -1945,6 +2231,330 @@ export const AdminPanel: React.FC = () => {
             )}
           </div>
         )}
+
+        {/* TAB: SITE SETTINGS (HERO, ANNOUNCEMENT, CONTACT) */}
+        {activeTab === 'siteSettings' && (
+          <div>
+            <div style={{ background: 'rgba(157, 78, 221, 0.1)', padding: '1rem', borderRadius: '12px', marginBottom: '1.5rem', border: '1px solid rgba(157, 78, 221, 0.3)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
+                <Sparkles size={18} color="var(--gold-primary)" />
+                Ana Sayfa Manşet, Kampanya Bandı ve İletişim Bilgileri
+              </h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                Sitenin ana sayfa manşet başlığını, kampanya duyurularını, WhatsApp hattını ve sosyal medya adreslerini buradan anında güncelleyebilirsiniz.
+              </p>
+            </div>
+
+            <form onSubmit={handleSiteSettingsSubmit}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                {/* Left Card: Hero & Announcement */}
+                <div className="glass-card" style={{ padding: '1.5rem', border: '1px solid rgba(255,255,255,0.1)' }}>
+                  <h4 style={{ color: 'var(--gold-primary)', fontSize: '1.1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Sparkles size={16} /> Manşet (Hero) & Banner
+                  </h4>
+
+                  <div className="form-group">
+                    <label className="form-label">Ana Sayfa Büyük Başlık</label>
+                    <input 
+                      type="text" 
+                      className="form-input" 
+                      value={heroTitle}
+                      onChange={e => setHeroTitle(e.target.value)}
+                      required 
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Alt Açıklama Yazısı</label>
+                    <textarea 
+                      className="form-textarea" 
+                      rows={3} 
+                      value={heroSubtitle}
+                      onChange={e => setHeroSubtitle(e.target.value)}
+                      required 
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Kampanya / Duyuru Bandı Metni</label>
+                    <input 
+                      type="text" 
+                      className="form-input" 
+                      value={announcementBanner}
+                      onChange={e => setAnnouncementBanner(e.target.value)}
+                      placeholder="Örn: ✨ Ağustos Ayına Özel %20 İndirim Fırsatı" 
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem', marginBottom: '1rem' }}>
+                    <input 
+                      type="checkbox" 
+                      id="bannerActive" 
+                      checked={isBannerActive}
+                      onChange={e => setIsBannerActive(e.target.checked)}
+                      style={{ width: '18px', height: '18px', cursor: 'pointer' }} 
+                    />
+                    <label htmlFor="bannerActive" style={{ color: '#fff', fontSize: '0.9rem', cursor: 'pointer' }}>
+                      Duyuru Bandını Sitede Göster (Aktif)
+                    </label>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    <div className="form-group">
+                      <label className="form-label">1. Buton Yazısı</label>
+                      <input 
+                        type="text" 
+                        className="form-input" 
+                        value={primaryBtnText}
+                        onChange={e => setPrimaryBtnText(e.target.value)}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">2. Buton Yazısı</label>
+                      <input 
+                        type="text" 
+                        className="form-input" 
+                        value={secondaryBtnText}
+                        onChange={e => setSecondaryBtnText(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Card: Contact & Social */}
+                <div className="glass-card" style={{ padding: '1.5rem', border: '1px solid rgba(255,255,255,0.1)' }}>
+                  <h4 style={{ color: 'var(--gold-primary)', fontSize: '1.1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Users size={16} /> İletişim & Sosyal Medya
+                  </h4>
+
+                  <div className="form-group">
+                    <label className="form-label">WhatsApp Numarası (Uluslararası Kod İle)</label>
+                    <input 
+                      type="text" 
+                      className="form-input" 
+                      value={whatsappNumber}
+                      onChange={e => setWhatsappNumber(e.target.value)}
+                      placeholder="+90 530 000 00 00" 
+                      required 
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Instagram Kullanıcı Adı</label>
+                    <input 
+                      type="text" 
+                      className="form-input" 
+                      value={instagramUsername}
+                      onChange={e => setInstagramUsername(e.target.value)}
+                      placeholder="astromeyra" 
+                      required 
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">İletişim E-posta Adresi</label>
+                    <input 
+                      type="email" 
+                      className="form-input" 
+                      value={contactEmail}
+                      onChange={e => setContactEmail(e.target.value)}
+                      required 
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Çalışma Saatleri & Konum Bilgisi</label>
+                    <input 
+                      type="text" 
+                      className="form-input" 
+                      value={workingHours}
+                      onChange={e => setWorkingHours(e.target.value)}
+                      placeholder="Pazartesi - Cumartesi: 10:00 - 19:00" 
+                      required 
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ padding: '0.85rem 2rem', fontSize: '1rem' }}>
+                <Save size={18} /> Manşet & İletişim Ayarlarını Kaydet
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* TAB: PAYMENT & IBAN SETTINGS */}
+        {activeTab === 'paymentSettings' && (
+          <div>
+            <div style={{ background: 'rgba(157, 78, 221, 0.1)', padding: '1rem', borderRadius: '12px', marginBottom: '1.5rem', border: '1px solid rgba(157, 78, 221, 0.3)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
+                <CreditCard size={18} color="var(--gold-primary)" />
+                Banka & IBAN Hesap Yönetimi
+              </h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                Randevu onaylarında ve mesajlarda danışanlara iletilen banka hesabı ve ödeme talimatlarını buradan güncelleyin.
+              </p>
+            </div>
+
+            <form onSubmit={handlePaymentSettingsSubmit}>
+              <div className="glass-card" style={{ padding: '1.5rem', maxWidth: '720px', border: '1px solid rgba(255,255,255,0.1)', marginBottom: '1.5rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Banka Adı</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    value={bankName}
+                    onChange={e => setBankName(e.target.value)}
+                    placeholder="Örn: Garanti BBVA" 
+                    required 
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">IBAN Numarası</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    value={iban}
+                    onChange={e => setIban(e.target.value)}
+                    placeholder="TR12 0006 2000 0000 0000 0000 00" 
+                    required 
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Alıcı İsmi (Hesap Sahibi)</label>
+                  <input 
+                    type="text" 
+                    className="form-input" 
+                    value={accountHolder}
+                    onChange={e => setAccountHolder(e.target.value)}
+                    placeholder="Meyra Yıldız Astroloji Danışmanlık" 
+                    required 
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Danışanlara İletilen Ödeme Talimatı Yazısı</label>
+                  <textarea 
+                    className="form-textarea" 
+                    rows={3} 
+                    value={paymentInstructions}
+                    onChange={e => setPaymentInstructions(e.target.value)}
+                    placeholder="Ödeme açıklama kısmına randevu kodunuzu yazınız..." 
+                    required 
+                  />
+                </div>
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ padding: '0.85rem 2rem', fontSize: '1rem' }}>
+                <Save size={18} /> Banka & IBAN Bilgilerini Kaydet
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* TAB: THEME & COLOR PRESETS */}
+        {activeTab === 'themeSettings' && (
+          <div>
+            <div style={{ background: 'rgba(157, 78, 221, 0.1)', padding: '1rem', borderRadius: '12px', marginBottom: '1.5rem', border: '1px solid rgba(157, 78, 221, 0.3)' }}>
+              <h3 style={{ fontSize: '1.1rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
+                <Edit size={18} color="var(--gold-primary)" />
+                Tema Renkleri ve Hazır Renk Paletleri
+              </h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                Astromeyra platformunun tüm canlı renk paletini tek tıkla değiştirebilir, hazır temaları uygulayabilir veya özel renk kombinasyonları oluşturabilirsiniz.
+              </p>
+            </div>
+
+            {/* Presets List */}
+            <h4 style={{ color: '#fff', marginBottom: '1rem' }}>Hazır Tema Paletleri:</h4>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
+              {themePresets.map(preset => {
+                const isSelected = themeConfig.presetId === preset.id;
+                return (
+                  <div
+                    key={preset.id}
+                    onClick={() => {
+                      applyThemePreset(preset.id);
+                      setThemePrimaryColor(preset.primaryColor);
+                      setThemeAccentColor(preset.accentColor);
+                      setThemeBgDark(preset.bgDark);
+                    }}
+                    className="glass-card"
+                    style={{
+                      padding: '1.25rem',
+                      cursor: 'pointer',
+                      border: isSelected ? `2px solid ${preset.primaryColor}` : '1px solid rgba(255,255,255,0.1)',
+                      boxShadow: isSelected ? `0 0 20px ${preset.primaryColor}40` : 'none',
+                      transition: 'all 0.25s ease'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.4rem' }}>
+                      <strong style={{ color: '#fff', fontSize: '0.95rem', lineHeight: 1.3 }}>{preset.name}</strong>
+                      {isSelected && <Check size={16} color={preset.primaryColor} style={{ minWidth: '16px' }} />}
+                    </div>
+                    {preset.description && (
+                      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0 0 0.85rem 0', lineHeight: 1.3 }}>
+                        {preset.description}
+                      </p>
+                    )}
+
+                    <div style={{ display: 'flex', gap: '0.5rem', height: '28px', borderRadius: '8px', overflow: 'hidden' }}>
+                      <div style={{ flex: 2, background: preset.primaryColor }} title="Ana Renk" />
+                      <div style={{ flex: 1.5, background: preset.accentColor }} title="Vurgu Rengi" />
+                      <div style={{ flex: 1, background: preset.bgDark, border: '1px solid rgba(255,255,255,0.2)' }} title="Arka Plan" />
+                    </div>
+
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Custom Color Selector Form */}
+            <h4 style={{ color: '#fff', marginBottom: '1rem' }}>Özel Renk İnce Ayarı:</h4>
+            <form onSubmit={handleThemeSettingsSubmit}>
+              <div className="glass-card" style={{ padding: '1.5rem', maxWidth: '640px', border: '1px solid rgba(255,255,255,0.1)', marginBottom: '1.5rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.25rem' }}>
+                  <div className="form-group">
+                    <label className="form-label">Ana Vurgu Rengi (Gold/Altın)</label>
+                    <input 
+                      type="color" 
+                      value={themePrimaryColor}
+                      onChange={e => setThemePrimaryColor(e.target.value)}
+                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }} 
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">İkincil Vurgu Rengi (Mor/Işık)</label>
+                    <input 
+                      type="color" 
+                      value={themeAccentColor}
+                      onChange={e => setThemeAccentColor(e.target.value)}
+                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }} 
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Sanal Arka Plan (Koyu Ton)</label>
+                    <input 
+                      type="color" 
+                      value={themeBgDark}
+                      onChange={e => setThemeBgDark(e.target.value)}
+                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }} 
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ padding: '0.85rem 2rem', fontSize: '1rem' }}>
+                <Save size={18} /> Özel Renk Ayarlarını Kaydet
+              </button>
+            </form>
+          </div>
+        )}
+
 
         {/* Admin Direct Send Message & IBAN Modal */}
         {sendMsgModalTarget && (

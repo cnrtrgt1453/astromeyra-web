@@ -1,4 +1,5 @@
-import type { Service, DailyQuote, Appointment, AstrologerProfile, RegisteredUser, UserMessage } from '../types';
+import type { Service, DailyQuote, Appointment, AstrologerProfile, RegisteredUser, UserMessage, PaymentConfig, HeroConfig, ContactConfig, ThemeConfig } from '../types';
+
 
 export const initialRegisteredUsers: RegisteredUser[] = [];
 
@@ -230,5 +231,97 @@ export const ZODIAC_DAILY_MESSAGES: Record<string, { quote: string; focus: strin
 export const initialAppointments: Appointment[] = [];
 
 export const initialMessages: UserMessage[] = [];
+
+export const initialPaymentConfig: PaymentConfig = {
+  bankName: 'Garanti BBVA',
+  iban: 'TR12 0006 2000 0000 0000 0000 00',
+  accountHolder: 'Meyra Yıldız Astroloji Danışmanlık',
+  paymentInstructions: 'Randevunuzu onaylamak için lütfen ödeme yaparken açıklama kısmına randevu kodunuzu ekleyiniz.'
+};
+
+export const initialHeroConfig: HeroConfig = {
+  title: 'Kozmik Rehberlik ve Harita Analizleri',
+  subtitle: 'Doğum haritanızdaki gökyüzü konumlanması ile potansiyellerinizi, ilişkilerinizi ve gelecek öngörülerinizi keşfedin.',
+  announcementBanner: '✨ Ağustos Ayına Özel %20 İndirimli Yıllık Transit & Öngörü Fırsatını Kaçırmayın!',
+  isBannerActive: true,
+  primaryBtnText: 'Randevu Al',
+  secondaryBtnText: 'Hizmetleri İncele'
+};
+
+export const initialContactConfig: ContactConfig = {
+  whatsappNumber: '+90 530 000 00 00',
+  instagramUsername: 'astromeyra',
+  email: 'iletisim@astromeyra.com',
+  phone: '+90 212 000 00 00',
+  workingHours: 'Pazartesi - Cumartesi: 10:00 - 19:00'
+};
+
+export const THEME_PRESETS = [
+  {
+    id: 'cosmic-gold' as const,
+    name: '☀️ Kozmik Altın & Güneş Işığı',
+    description: 'Natal Harita & Güneş Mimarisi',
+    primaryColor: '#f3c642',
+    accentColor: '#9d4edd',
+    bgDark: '#070512'
+  },
+  {
+    id: 'lunar-silver' as const,
+    name: '🌙 Ay Evreleri & Mistik Selene',
+    description: 'Sezgi, İnci Parıltısı & Gece Göğü',
+    primaryColor: '#e2e8f0',
+    accentColor: '#38bdf8',
+    bgDark: '#090d16'
+  },
+  {
+    id: 'amethyst-portal' as const,
+    name: '🔮 Ametist Portal & Üçüncü Göz',
+    description: 'Ruhsal Sezgi, Tarot & Aura Şifası',
+    primaryColor: '#c084fc',
+    accentColor: '#f472b6',
+    bgDark: '#0e0617'
+  },
+  {
+    id: 'saturn-karma' as const,
+    name: '🪐 Satürn Döngüsü & Karmik Alev',
+    description: 'Karmik Bağlar, Amber & Antik Efemeris',
+    primaryColor: '#fb923c',
+    accentColor: '#a855f7',
+    bgDark: '#09080d'
+  },
+  {
+    id: 'emerald-gaia' as const,
+    name: '🌿 Zümrüt Gaia & Doğa Simyası',
+    description: 'Doğa Astrolojisi, Zümrüt Tablet & Şifa',
+    primaryColor: '#34d399',
+    accentColor: '#fbbf24',
+    bgDark: '#04120b'
+  },
+  {
+    id: 'neptune-vision' as const,
+    name: '🌊 Neptün Akışı & Su Burcu Aurası',
+    description: 'Ruhsal Rüyalar, Pisagor Eflatun & Mistik Akış',
+    primaryColor: '#22d3ee',
+    accentColor: '#a78bfa',
+    bgDark: '#050e17'
+  },
+  {
+    id: 'martian-ruby' as const,
+    name: '🐉 Ejderha Düğümü & Yakut Işığı',
+    description: 'Ateş Elementi, Rahu/Ketu & Tutulma Enerjisi',
+    primaryColor: '#fb7185',
+    accentColor: '#fbbf24',
+    bgDark: '#170508'
+  }
+];
+
+export const initialThemeConfig: ThemeConfig = {
+  presetId: 'cosmic-gold',
+  primaryColor: '#f3c642',
+  accentColor: '#9d4edd',
+  bgDark: '#070512'
+};
+
+
 
 

@@ -183,32 +183,37 @@ export const Header: React.FC = () => {
               </button>
             )}
 
-            {/* Admin Panel Button - Only visible when logged in as admin */}
-            {isAdmin && (
-              <button 
-                onClick={() => setIsAdminPanelOpen(true)}
-                style={{
-                  background: 'linear-gradient(135deg, #9d4edd 0%, #642b99 100%)',
-                  color: '#fff',
-                  border: 'none',
-                  padding: '0.55rem 1rem',
-                  borderRadius: '30px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  boxShadow: '0 0 15px rgba(157, 78, 221, 0.4)'
-                }}
-              >
-                <ShieldCheck size={16} />
-                Admin Paneli
-              </button>
-            )}
+            {/* Admin Panel Button - Always accessible */}
+            <button 
+              onClick={() => {
+                if (isAdmin) {
+                  setIsAdminPanelOpen(true);
+                } else {
+                  setIsAdminLoginModalOpen(true);
+                }
+              }}
+              style={{
+                background: 'linear-gradient(135deg, #9d4edd 0%, #642b99 100%)',
+                color: '#fff',
+                border: 'none',
+                padding: '0.55rem 1rem',
+                borderRadius: '30px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                boxShadow: '0 0 15px rgba(157, 78, 221, 0.4)'
+              }}
+            >
+              <ShieldCheck size={16} />
+              {isAdmin ? 'Admin Paneli 👑' : 'Admin Girişi 👑'}
+            </button>
           </div>
         </div>
       </header>
+
 
       {/* Admin Login Modal */}
       {isAdminLoginModalOpen && (
