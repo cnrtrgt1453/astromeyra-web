@@ -88,22 +88,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : initialAstrologerProfile;
   });
 
+  // Demo email filter helper
+  const DEMO_EMAILS = ['selin.aksoy@gmail.com', 'burak.yildiz@gmail.com', 'zeynep.kaya@gmail.com', 'caner.yilmaz@gmail.com'];
+
   // Appointments State
   const [appointments, setAppointments] = useState<Appointment[]>(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.APPOINTMENTS);
-    return saved ? JSON.parse(saved) : initialAppointments;
+    if (!saved) return initialAppointments;
+    try {
+      const parsed: Appointment[] = JSON.parse(saved);
+      return parsed.filter(a => !DEMO_EMAILS.includes((a.clientEmail || '').toLowerCase()));
+    } catch {
+      return initialAppointments;
+    }
   });
 
   // Registered Users Database State (Gmail Users)
   const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS);
-    return saved ? JSON.parse(saved) : initialRegisteredUsers;
+    if (!saved) return initialRegisteredUsers;
+    try {
+      const parsed: RegisteredUser[] = JSON.parse(saved);
+      return parsed.filter(u => !DEMO_EMAILS.includes((u.email || '').toLowerCase()));
+    } catch {
+      return initialRegisteredUsers;
+    }
   });
 
   // Current User State (Gmail Login)
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.USER);
-    return saved ? JSON.parse(saved) : null;
+    if (!saved) return null;
+    try {
+      const parsed: User = JSON.parse(saved);
+      if (DEMO_EMAILS.includes((parsed.email || '').toLowerCase())) {
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
   });
 
   // Admin State
@@ -126,7 +150,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Messages State
   const [messages, setMessages] = useState<UserMessage[]>(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.MESSAGES);
-    return saved ? JSON.parse(saved) : initialMessages;
+    if (!saved) return initialMessages;
+    try {
+      const parsed: UserMessage[] = JSON.parse(saved);
+      return parsed.filter(m => 
+        !DEMO_EMAILS.includes((m.senderEmail || '').toLowerCase()) && 
+        !DEMO_EMAILS.includes((m.receiverEmail || '').toLowerCase())
+      );
+    } catch {
+      return initialMessages;
+    }
   });
 
   // Modals state

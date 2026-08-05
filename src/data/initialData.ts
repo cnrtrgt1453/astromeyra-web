@@ -1,37 +1,7 @@
 import type { Service, DailyQuote, Appointment, AstrologerProfile, RegisteredUser, UserMessage } from '../types';
 
-export const initialRegisteredUsers: RegisteredUser[] = [
-  {
-    id: 'usr-1',
-    name: 'Selin Aksoy',
-    email: 'selin.aksoy@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
-    loginMethod: 'Gmail / Google OAuth',
-    registeredAt: '2 Ağustos 2026',
-    lastLoginAt: '4 Ağustos 2026 11:20',
-    loginCount: 5
-  },
-  {
-    id: 'usr-2',
-    name: 'Caner Yılmaz',
-    email: 'caner.yilmaz@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
-    loginMethod: 'Gmail / Google OAuth',
-    registeredAt: '1 Ağustos 2026',
-    lastLoginAt: '4 Ağustos 2026 09:45',
-    loginCount: 3
-  },
-  {
-    id: 'usr-3',
-    name: 'Zeynep Kaya',
-    email: 'zeynep.kaya@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
-    loginMethod: 'Gmail / Google OAuth',
-    registeredAt: '31 Temmuz 2026',
-    lastLoginAt: '3 Ağustos 2026 18:30',
-    loginCount: 2
-  }
-];
+export const initialRegisteredUsers: RegisteredUser[] = [];
+
 
 export const initialServices: Service[] = [
   {
@@ -257,67 +227,8 @@ export const ZODIAC_DAILY_MESSAGES: Record<string, { quote: string; focus: strin
   }
 };
 
-export const initialAppointments: Appointment[] = [
-  {
-    id: 'apt-101',
-    serviceId: 'srv-1',
-    serviceTitle: 'Doğum Haritası (Natal Harita) Analizi',
-    price: 2400,
-    currency: '₺',
-    clientName: 'Selin Aksoy',
-    clientEmail: 'selin.aksoy@gmail.com',
-    birthDate: '1995-04-18',
-    birthTime: '14:30',
-    birthCity: 'İstanbul, Türkiye',
-    notes: 'Kariyer değişimi ve yükselen burç yöneticisi hakkında detaylı bilgi almak istiyorum.',
-    appointmentDate: '2026-08-10',
-    timeSlot: '14:00 - 15:00',
-    status: 'Beklemede',
-    createdAt: '2026-08-02'
-  },
-  {
-    id: 'apt-102',
-    serviceId: 'srv-3',
-    serviceTitle: 'Yıllık Transit & Gelecek Öngörüsü',
-    price: 2800,
-    currency: '₺',
-    clientName: 'Caner Yılmaz',
-    clientEmail: 'caner.yilmaz@gmail.com',
-    birthDate: '1990-11-22',
-    birthTime: '08:15',
-    birthCity: 'Ankara, Türkiye',
-    notes: 'Güneş Dönüşü haritamda 10. ev konularına odaklanmak istiyorum.',
-    appointmentDate: '2026-08-08',
-    timeSlot: '16:00 - 17:00',
-    status: 'Onaylandı',
-    createdAt: '2026-08-01'
-  }
-];
+export const initialAppointments: Appointment[] = [];
 
-export const initialMessages: UserMessage[] = [
-  {
-    id: 'msg-101',
-    senderEmail: 'admin@astromeyra.com',
-    senderName: 'Meyra Yıldız (Baş Astrolog)',
-    receiverEmail: 'selin.aksoy@gmail.com',
-    receiverName: 'Selin Aksoy',
-    appointmentId: 'apt-101',
-    content: 'Merhaba Selin Hanım, Doğum Haritası Analizi randevunuz oluşturuldu. Ödeme onayı için aşağıdaki IBAN hesabına randevu kodunuzu (apt-101) belirterek transfer sağlayabilirsiniz.',
-    ibanDetails: 'Garanti BBVA | IBAN: TR12 0006 2000 0000 0000 0000 00 | Alıcı: Meyra Yıldız Astroloji Danışmanlık',
-    createdAt: '2026-08-04 14:30',
-    isRead: false
-  },
-  {
-    id: 'msg-102',
-    senderEmail: 'admin@astromeyra.com',
-    senderName: 'Meyra Yıldız (Baş Astrolog)',
-    receiverEmail: 'caner.yilmaz@gmail.com',
-    receiverName: 'Caner Yılmaz',
-    appointmentId: 'apt-102',
-    content: 'Caner Bey merhaba, 8 Ağustos randevunuz onaylanmıştır. Görüşme öncesi ödeme veya sorularınız için bu mesaj kutusundan bize yazabilirsiniz.',
-    ibanDetails: 'Garanti BBVA | IBAN: TR12 0006 2000 0000 0000 0000 00 | Alıcı: Meyra Yıldız Astroloji Danışmanlık',
-    createdAt: '2026-08-04 15:45',
-    isRead: true
-  }
-];
+export const initialMessages: UserMessage[] = [];
+
 
