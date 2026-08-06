@@ -30,7 +30,7 @@ export const Footer: React.FC = () => {
   const INSTAGRAM_LINK = `https://www.instagram.com/${contactConfig.instagramUsername.replace('@', '')}/`;
 
   return (
-    <footer id="about" style={{
+    <footer id="contact" style={{
       background: 'transparent',
       borderTop: '1px solid rgba(255, 255, 255, 0.08)',
       padding: '3.5rem clamp(1.25rem, 4vw, 4rem) 2rem',

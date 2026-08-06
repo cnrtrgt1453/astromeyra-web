@@ -13,7 +13,7 @@ export const Hero: React.FC = () => {
   };
 
   return (
-    <section style={{
+    <section id="hero" style={{
       position: 'relative',
       padding: '3rem clamp(1.25rem, 4vw, 4rem) 5rem',
       width: '100%',
