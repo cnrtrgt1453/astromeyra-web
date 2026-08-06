@@ -68,6 +68,7 @@ interface AppContextType {
   deleteMessage: (id: string) => void;
   deleteConversation: (email1: string, email2: string) => void;
   clearAllUserData: () => void;
+  clearAllRegisteredUsers: () => void;
   
   // Config Updates
   updatePaymentConfig: (config: Partial<PaymentConfig>) => void;
@@ -204,31 +205,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   // Registered Users Database State (Gmail Users)
-  const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS);
-    if (!saved) return initialRegisteredUsers;
-    try {
-      const parsed: RegisteredUser[] = JSON.parse(saved);
-      return parsed.filter(u => !DEMO_EMAILS.includes((u.email || '').toLowerCase()));
-    } catch {
-      return initialRegisteredUsers;
-    }
-  });
+  const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>([]);
 
   // Current User State (Gmail Login)
-  const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.USER);
-    if (!saved) return null;
-    try {
-      const parsed: User = JSON.parse(saved);
-      if (DEMO_EMAILS.includes((parsed.email || '').toLowerCase())) {
-        return null;
-      }
-      return parsed;
-    } catch {
-      return null;
-    }
-  });
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  // Clear all previous registered user data from local storage on mount
+  useEffect(() => {
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS);
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.USER);
+  }, []);
 
   // Admin Emails List
   const ADMIN_EMAILS = ['admin@astromeyra.com', 'canerturgut34@gmail.com'];
@@ -336,7 +322,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (ADMIN_EMAILS.includes(email.toLowerCase())) {
       setIsAdmin(true);
-      setIsAdminPanelOpen(true);
       showToast(`Hoş geldiniz ${name}! Yönetici (Admin) yetkileri ile giriş yapıldı 👑`);
     } else {
       setIsAdmin(false);
@@ -530,6 +515,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Tüm kullanıcı verileri, randevular ve mesajlar sıfırlandı. 🧹');
   };
 
+  const clearAllRegisteredUsers = () => {
+    setRegisteredUsers([]);
+    setCurrentUser(null);
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS);
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.USER);
+    localStorage.removeItem('astromeyra_saved_google_accounts');
+    showToast('Veritabanındaki tüm üye kayıtları başarıyla temizlendi 🧹');
+  };
+
   const updatePaymentConfig = (data: Partial<PaymentConfig>) => {
     setPaymentConfig(prev => ({ ...prev, ...data }));
     showToast('Ödeme ve IBAN bilgileri başarıyla güncellendi 💳');
@@ -622,6 +616,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deleteMessage,
       deleteConversation,
       clearAllUserData,
+      clearAllRegisteredUsers,
       updatePaymentConfig,
       updateHeroConfig,
       updateContactConfig,
