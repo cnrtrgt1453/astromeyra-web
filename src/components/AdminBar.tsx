@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { ShieldCheck, Edit3, CheckCircle2, Sparkles } from 'lucide-react';
+import { ShieldCheck, Edit3, Sparkles } from 'lucide-react';
 
 export const AdminBar: React.FC = () => {
   const { isGoogleAdmin, isInlineEditing, setIsInlineEditing, showToast, currentUser } = useApp();

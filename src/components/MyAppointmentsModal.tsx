@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
-import { X, Calendar, Clock, Sparkles, Plus, MessageSquare, Send, Copy, Check, CreditCard, ShieldCheck, User, Trash2 } from 'lucide-react';
+import { X, Calendar, Clock, Sparkles, Plus, MessageSquare, Send, Copy, Check, CreditCard, ShieldCheck, Trash2 } from 'lucide-react';
 
 export const MyAppointmentsModal: React.FC = () => {
   const { 
@@ -598,7 +598,7 @@ export const MyAppointmentsModal: React.FC = () => {
                         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
                         background: 'rgba(15, 11, 35, 0.9)',
                         display: 'flex',
-                        justify: 'space-between',
+                        justifyContent: 'space-between',
                         alignItems: 'center'
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
@@ -721,7 +721,7 @@ export const MyAppointmentsModal: React.FC = () => {
                                       borderRadius: '10px',
                                       display: 'flex',
                                       alignItems: 'center',
-                                      justify: 'space-between',
+                                      justifyContent: 'space-between',
                                       gap: '0.75rem',
                                       flexWrap: 'wrap'
                                     }}>

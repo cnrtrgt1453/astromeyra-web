@@ -147,6 +147,11 @@ export const astrologerProfile: AstrologerProfile = {
 
 export const DEFAULT_REAL_AVATAR = '/astrologer_meyra.png';
 
+export const ZODIAC_SIGNS = [
+  'Koç', 'Boğa', 'İkizler', 'Yengeç', 'Aslan', 'Başak',
+  'Terazi', 'Akrep', 'Yay', 'Oğlak', 'Kova', 'Balık'
+];
+
 export const ZODIAC_DAILY_MESSAGES: Record<string, { quote: string; focus: string; luckyColor: string; luckyNumber: number }> = {
   'Tüm Burçlar': {
     quote: 'Gökyüzü bir tesadüf değil, ruhun yeryüzündeki pusulasıdır. Yıldızların açısı ne olursa olsun, kendi ışığını parlatma cesareti senin elindedir.',

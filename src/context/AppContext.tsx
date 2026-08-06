@@ -7,7 +7,6 @@ import {
   initialAppointments, 
   astrologerProfile as initialAstrologerProfile, 
   initialQuotesHistory, 
-  initialRegisteredUsers, 
   initialMessages,
   initialPaymentConfig,
   initialHeroConfig,

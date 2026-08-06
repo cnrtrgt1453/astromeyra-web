@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useApp } from '../context/AppContext';
-import { Sparkles, Star, Calendar, ArrowRight, Edit3, Check, X, Upload, Camera, Image } from 'lucide-react';
+import { Sparkles, Star, Calendar, ArrowRight, Edit3, Check, X, Upload, Camera } from 'lucide-react';
 
 export const Hero: React.FC = () => {
   const { 

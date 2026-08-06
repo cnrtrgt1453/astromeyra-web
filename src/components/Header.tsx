@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Sparkles, Calendar, ShieldCheck, LogIn, LogOut, Moon, Menu, X, Home, BookOpen, Phone } from 'lucide-react';
+import { Sparkles, Calendar, LogIn, LogOut, Moon, Menu, X, Home, Phone } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const { 
     currentUser, 
     isAdmin, 
-    setIsAdmin,
-    isGoogleAdmin,
     setIsAuthModalOpen, 
     setIsAppointmentModalOpen, 
     setIsMyAppointmentsOpen, 

@@ -11,7 +11,6 @@ export const ServicesSection: React.FC = () => {
     isInlineEditing,
     setIsAppointmentModalOpen, 
     setSelectedServiceForBooking, 
-    setIsAdminPanelOpen,
     updateService,
     addService,
     deleteService 
@@ -28,7 +27,7 @@ export const ServicesSection: React.FC = () => {
   // Inline Quick Add Service Modal State
   const [isAddingService, setIsAddingService] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [newCategory, setNewCategory] = useState('Natal');
+  const [newCategory, setNewCategory] = useState<Service['category']>('Natal');
   const [newPrice, setNewPrice] = useState(1500);
   const [newDuration, setNewDuration] = useState(60);
   const [newDesc, setNewDesc] = useState('');
@@ -314,7 +313,7 @@ export const ServicesSection: React.FC = () => {
                   <select 
                     className="form-input"
                     value={editingService.category}
-                    onChange={e => setEditingService({ ...editingService, category: e.target.value })}
+                    onChange={e => setEditingService({ ...editingService, category: e.target.value as Service['category'] })}
                   >
                     <option value="Natal">Natal</option>
                     <option value="İlişki">İlişki</option>

@@ -2,6 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { X, CheckCircle2 } from 'lucide-react';
 
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
+
 // Google OAuth Client ID (VITE_GOOGLE_CLIENT_ID in .env)
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '615697453014-81prupa6jvvfb01odjn7jgss4j79r18j.apps.googleusercontent.com';
 

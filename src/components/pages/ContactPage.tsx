@@ -17,8 +17,7 @@ export const ContactPage: React.FC = () => {
     isGoogleAdmin,
     isInlineEditing,
     updatePaymentConfig,
-    updateContactConfig,
-    updateAstrologerProfile
+    updateContactConfig
   } = useApp();
 
   const [isEditingPayment, setIsEditingPayment] = useState(false);

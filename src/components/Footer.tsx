@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Moon, Sparkles, ShieldCheck, Mail, MapPin, User, Edit3, X, Check } from 'lucide-react';
+import { Moon, Sparkles, Mail, MapPin, User, Edit3, X, Check } from 'lucide-react';
 
 const InstagramIcon: React.FC<{ size?: number; color?: string }> = ({ size = 18, color = 'currentColor' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -18,13 +18,10 @@ const WhatsAppIcon: React.FC<{ size?: number; color?: string }> = ({ size = 18, 
 
 export const Footer: React.FC = () => {
   const { 
-    setIsAdminPanelOpen, 
     currentView, 
-    setCurrentView, 
     isAdmin, 
     isGoogleAdmin, 
     isInlineEditing, 
-    setIsAdmin, 
     contactConfig, 
     updateContactConfig, 
     astrologerProfile 
@@ -271,7 +268,7 @@ export const Footer: React.FC = () => {
         paddingTop: '1.5rem',
         borderTop: '1px solid rgba(255, 255, 255, 0.05)',
         display: 'flex',
-        justify: 'space-between',
+        justifyContent: 'space-between',
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: '1rem',

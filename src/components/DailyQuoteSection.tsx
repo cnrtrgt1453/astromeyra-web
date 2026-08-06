@@ -592,7 +592,7 @@ export const DailyQuoteSection: React.FC = () => {
             {selectedSign !== 'Tüm Burçlar' && (
               <div style={{
                 display: 'flex',
-                justify: 'center',
+                justifyContent: 'center',
                 gap: '0.85rem',
                 flexWrap: 'wrap',
                 marginBottom: '1.75rem',
@@ -633,7 +633,7 @@ export const DailyQuoteSection: React.FC = () => {
             {/* Zodiac Horoscope Actions */}
             <div style={{
               display: 'flex',
-              justify: 'center',
+              justifyContent: 'center',
               alignItems: 'center',
               gap: '1rem',
               flexWrap: 'wrap',

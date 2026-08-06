@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import type { Service, DailyQuote } from '../types';
-import { DEFAULT_REAL_AVATAR } from '../data/initialData';
+import { DEFAULT_REAL_AVATAR, ZODIAC_SIGNS } from '../data/initialData';
 import {
   ShieldCheck,
   Quote,
@@ -23,7 +23,6 @@ import {
   MessageSquare,
   Send,
   CreditCard,
-  Copy,
   ArrowLeft,
   User
 } from 'lucide-react';
@@ -63,7 +62,6 @@ export const AdminPanel: React.FC = () => {
     markMessageAsRead,
     deleteMessage,
     deleteConversation,
-    clearAllUserData,
     paymentConfig,
     heroConfig,
     contactConfig,
@@ -236,7 +234,7 @@ export const AdminPanel: React.FC = () => {
   const [whatsappNumber, setWhatsappNumber] = useState(contactConfig.whatsappNumber);
   const [instagramUsername, setInstagramUsername] = useState(contactConfig.instagramUsername);
   const [contactEmail, setContactEmail] = useState(contactConfig.email);
-  const [contactPhone, setContactPhone] = useState(contactConfig.phone);
+  const [contactPhone] = useState(contactConfig.phone);
   const [workingHours, setWorkingHours] = useState(contactConfig.workingHours);
 
   // Payment & IBAN Form State
@@ -836,7 +834,7 @@ export const AdminPanel: React.FC = () => {
 
             {/* Sign Selection Pills */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '2rem' }}>
-              {ZODIAC_SIGNS.map(sign => {
+              {ZODIAC_SIGNS.map((sign: string) => {
                 const isSelected = adminSelectedZodiacSign === sign;
                 return (
                   <button
@@ -1996,7 +1994,7 @@ export const AdminPanel: React.FC = () => {
                         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
                         background: 'rgba(15, 11, 35, 0.9)',
                         display: 'flex',
-                        justify: 'space-between',
+                        justifyContent: 'space-between',
                         alignItems: 'center'
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
