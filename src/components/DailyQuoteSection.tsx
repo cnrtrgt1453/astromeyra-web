@@ -76,12 +76,20 @@ const ZODIAC_DETAILS: Record<string, { symbol: string }> = {
 };
 
 export const DailyQuoteSection: React.FC = () => {
-  const { dailyQuote, isAdmin, setIsAdminPanelOpen, showToast, zodiacMessages, updateZodiacMessage } = useApp();
+  const { dailyQuote, isAdmin, isGoogleAdmin, isInlineEditing, showToast, zodiacMessages, updateZodiacMessage, updateDailyQuote } = useApp();
+  const isEditingAllowed = isAdmin || (isGoogleAdmin && isInlineEditing);
+
   const [selectedSign, setSelectedSign] = useState<string>('Tüm Burçlar');
   const [selectedQuoteIndex, setSelectedQuoteIndex] = useState<number>(0);
   const [copiedMain, setCopiedMain] = useState(false);
   const [copiedZodiac, setCopiedZodiac] = useState(false);
   const [isInstagramModalOpen, setIsInstagramModalOpen] = useState(false);
+
+  // Admin Main Quote Edit Modal State
+  const [isEditingMainQuote, setIsEditingMainQuote] = useState(false);
+  const [mainQuoteContentInput, setMainQuoteContentInput] = useState(dailyQuote.content);
+  const [mainQuoteAuthorInput, setMainQuoteAuthorInput] = useState(dailyQuote.author);
+  const [mainQuoteTagInput, setMainQuoteTagInput] = useState(dailyQuote.tag || 'Günün Sözü');
 
   // Admin Zodiac Edit Modal State
   const [editingZodiacSign, setEditingZodiacSign] = useState<string | null>(null);
@@ -379,18 +387,92 @@ export const DailyQuoteSection: React.FC = () => {
               {copiedMain ? 'Kopyalandı!' : 'Sözü Kopyala'}
             </button>
 
-            {isAdmin && (
+            {isEditingAllowed && (
               <button 
-                onClick={() => setIsAdminPanelOpen(true)}
-                className="btn-secondary"
-                style={{ fontSize: '0.85rem', borderColor: 'var(--purple-accent)' }}
+                onClick={() => {
+                  setMainQuoteContentInput(dailyQuote.content);
+                  setMainQuoteAuthorInput(dailyQuote.author);
+                  setMainQuoteTagInput(dailyQuote.tag || 'Günün Sözü');
+                  setIsEditingMainQuote(true);
+                }}
+                className="btn-primary"
+                style={{ fontSize: '0.85rem', background: 'linear-gradient(135deg, #f3c642, #c49619)', color: '#070512', fontWeight: 700 }}
               >
-                <Edit3 size={16} color="var(--purple-accent)" />
-                Sözü Düzenle (Admin)
+                <Edit3 size={16} />
+                Günün Sözünü Canlı Düzenle ✏️
               </button>
             )}
           </div>
         </div>
+
+        {/* Admin Main Quote Inline Edit Modal */}
+        {isEditingMainQuote && (
+          <div className="modal-overlay" onClick={() => setIsEditingMainQuote(false)}>
+            <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '560px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h3 className="font-serif gradient-title" style={{ fontSize: '1.4rem', margin: 0 }}>
+                  ✏️ Günün Kozmik Mesajını Düzenle
+                </h3>
+                <button onClick={() => setIsEditingMainQuote(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+                  <Check size={18} />
+                </button>
+              </div>
+
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                updateDailyQuote({
+                  content: mainQuoteContentInput,
+                  author: mainQuoteAuthorInput,
+                  tag: mainQuoteTagInput
+                });
+                setIsEditingMainQuote(false);
+              }}>
+                <div className="form-group">
+                  <label className="form-label">Kozmik Mesaj Metni</label>
+                  <textarea 
+                    className="form-textarea"
+                    rows={4}
+                    value={mainQuoteContentInput}
+                    onChange={e => setMainQuoteContentInput(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div className="form-group">
+                    <label className="form-label">Yazar Adı / Unvan</label>
+                    <input 
+                      type="text"
+                      className="form-input"
+                      value={mainQuoteAuthorInput}
+                      onChange={e => setMainQuoteAuthorInput(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Etiket / Kategori</label>
+                    <input 
+                      type="text"
+                      className="form-input"
+                      value={mainQuoteTagInput}
+                      onChange={e => setMainQuoteTagInput(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+                  <button type="button" className="btn-secondary" onClick={() => setIsEditingMainQuote(false)} style={{ flex: 1, justifyContent: 'center' }}>
+                    İptal
+                  </button>
+                  <button type="submit" className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
+                    <Sparkles size={16} /> Yayınla & Kaydet
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* 2. ZODIAC SELECTION AREA & DEDICATED HOROSCOPE CARD BELOW */}
         <div style={{ textAlign: 'center' }}>
@@ -576,7 +658,7 @@ export const DailyQuoteSection: React.FC = () => {
                 Görsel Oluştur
               </button>
 
-              {isAdmin && (
+              {isEditingAllowed && (
                 <button 
                   onClick={() => {
                     setEditingZodiacSign(selectedSign);
@@ -585,11 +667,11 @@ export const DailyQuoteSection: React.FC = () => {
                     setEditZodiacColor(activeMessageData.luckyColor);
                     setEditZodiacNumber(activeMessageData.luckyNumber);
                   }}
-                  className="btn-secondary"
-                  style={{ fontSize: '0.85rem', padding: '0.55rem 1.35rem', borderColor: 'var(--purple-accent)', color: '#d8b4fe' }}
+                  className="btn-primary"
+                  style={{ fontSize: '0.85rem', padding: '0.55rem 1.35rem', background: 'linear-gradient(135deg, #f3c642, #c49619)', color: '#070512', fontWeight: 700 }}
                 >
-                  <Edit3 size={16} color="var(--purple-accent)" />
-                  Burç Yorumunu Düzenle (Admin)
+                  <Edit3 size={16} />
+                  Burç Yorumunu Canlı Düzenle ✏️
                 </button>
               )}
             </div>

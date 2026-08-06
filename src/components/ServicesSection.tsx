@@ -1,21 +1,39 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import type { Service } from '../types';
-import { Sparkles, Clock, CheckCircle2, Calendar, Star, Edit, Trash2, Plus } from 'lucide-react';
+import { Sparkles, Clock, CheckCircle2, Calendar, Star, Edit, Trash2, Plus, X, Check } from 'lucide-react';
 
 export const ServicesSection: React.FC = () => {
   const { 
     services, 
     isAdmin, 
+    isGoogleAdmin,
+    isInlineEditing,
     setIsAppointmentModalOpen, 
     setSelectedServiceForBooking, 
     setIsAdminPanelOpen,
+    updateService,
+    addService,
     deleteService 
   } = useApp();
 
-  const [activeCategory, setActiveCategory] = useState<string>('Tümü');
+  const isEditingAllowed = isAdmin || (isGoogleAdmin && isInlineEditing);
 
+  const [activeCategory, setActiveCategory] = useState<string>('Tümü');
   const categories = ['Tümü', 'Natal', 'İlişki', 'Öngörü', 'Rektifikasyon'];
+
+  // Inline Quick Edit Modal State
+  const [editingService, setEditingService] = useState<Service | null>(null);
+
+  // Inline Quick Add Service Modal State
+  const [isAddingService, setIsAddingService] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newCategory, setNewCategory] = useState('Natal');
+  const [newPrice, setNewPrice] = useState(1500);
+  const [newDuration, setNewDuration] = useState(60);
+  const [newDesc, setNewDesc] = useState('');
+  const [newFeatures, setNewFeatures] = useState('');
+  const [newPopular, setNewPopular] = useState(false);
 
   const filteredServices = activeCategory === 'Tümü' 
     ? services 
@@ -24,6 +42,33 @@ export const ServicesSection: React.FC = () => {
   const handleBookService = (service: Service) => {
     setSelectedServiceForBooking(service);
     setIsAppointmentModalOpen(true);
+  };
+
+  const handleSaveInlineService = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingService) {
+      updateService(editingService);
+      setEditingService(null);
+    }
+  };
+
+  const handleCreateNewService = (e: React.FormEvent) => {
+    e.preventDefault();
+    const featArray = newFeatures.split('\n').map(f => f.trim()).filter(Boolean);
+    addService({
+      title: newTitle,
+      category: newCategory,
+      price: Number(newPrice),
+      currency: 'TL',
+      duration: Number(newDuration),
+      description: newDesc,
+      features: featArray.length > 0 ? featArray : ['Online Birebir Görüşme', 'Ses Kaydı Hediye'],
+      popular: newPopular
+    });
+    setIsAddingService(false);
+    setNewTitle('');
+    setNewDesc('');
+    setNewFeatures('');
   };
 
   return (
@@ -171,7 +216,7 @@ export const ServicesSection: React.FC = () => {
                 </div>
               </div>
 
-              {!isAdmin ? (
+              {!isEditingAllowed ? (
                 <button 
                   onClick={() => handleBookService(service)}
                   className="btn-primary"
@@ -183,11 +228,11 @@ export const ServicesSection: React.FC = () => {
               ) : (
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button 
-                    onClick={() => setIsAdminPanelOpen(true)}
+                    onClick={() => setEditingService(service)}
                     className="btn-primary"
-                    style={{ flex: 1, justifyContent: 'center', padding: '0.85rem' }}
+                    style={{ flex: 1, justifyContent: 'center', padding: '0.85rem', background: 'linear-gradient(135deg, #f3c642, #c49619)', color: '#070512', fontWeight: 700 }}
                   >
-                    <Edit size={18} /> Düzenle
+                    <Edit size={18} /> Canlı Düzenle ✏️
                   </button>
                   <button 
                     onClick={() => deleteService(service.id)}
@@ -225,18 +270,242 @@ export const ServicesSection: React.FC = () => {
       </div>
 
       {/* Admin Quick Add Service Banner */}
-      {isAdmin && (
+      {isEditingAllowed && (
         <div style={{ marginTop: '2.5rem', textAlign: 'center' }}>
           <button 
-            onClick={() => setIsAdminPanelOpen(true)}
+            onClick={() => setIsAddingService(true)}
             className="btn-gold-outline"
             style={{ padding: '0.75rem 1.75rem' }}
           >
             <Plus size={18} />
-            Yeni Hizmet & Fiyat Paketi Ekle (Admin Paneli)
+            Yeni Hizmet & Fiyat Paketi Ekle ✦
           </button>
+        </div>
+      )}
+
+      {/* Inline Quick Edit Service Modal */}
+      {editingService && (
+        <div className="modal-overlay" onClick={() => setEditingService(null)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '580px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h3 className="font-serif gradient-title" style={{ fontSize: '1.4rem', margin: 0 }}>
+                ✏️ Hizmet Paketini Canlı Düzenle
+              </h3>
+              <button onClick={() => setEditingService(null)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveInlineService}>
+              <div className="form-group">
+                <label className="form-label">Hizmet Başlığı</label>
+                <input 
+                  type="text" 
+                  className="form-input"
+                  value={editingService.title}
+                  onChange={e => setEditingService({ ...editingService, title: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Kategori</label>
+                  <select 
+                    className="form-input"
+                    value={editingService.category}
+                    onChange={e => setEditingService({ ...editingService, category: e.target.value })}
+                  >
+                    <option value="Natal">Natal</option>
+                    <option value="İlişki">İlişki</option>
+                    <option value="Öngörü">Öngörü</option>
+                    <option value="Rektifikasyon">Rektifikasyon</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Ücret (TL)</label>
+                  <input 
+                    type="number" 
+                    className="form-input"
+                    value={editingService.price}
+                    onChange={e => setEditingService({ ...editingService, price: Number(e.target.value) })}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Süre (Dk)</label>
+                  <input 
+                    type="number" 
+                    className="form-input"
+                    value={editingService.duration}
+                    onChange={e => setEditingService({ ...editingService, duration: Number(e.target.value) })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Açıklama Metni</label>
+                <textarea 
+                  className="form-textarea"
+                  rows={3}
+                  value={editingService.description}
+                  onChange={e => setEditingService({ ...editingService, description: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Özellikler (Her satıra bir özellik ekleyin)</label>
+                <textarea 
+                  className="form-textarea"
+                  rows={4}
+                  value={editingService.features.join('\n')}
+                  onChange={e => setEditingService({ ...editingService, features: e.target.value.split('\n') })}
+                  required
+                />
+              </div>
+
+              <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <input 
+                  type="checkbox" 
+                  id="inline-pop-check"
+                  checked={editingService.popular || false}
+                  onChange={e => setEditingService({ ...editingService, popular: e.target.checked })}
+                />
+                <label htmlFor="inline-pop-check" style={{ color: '#fff', fontSize: '0.9rem', cursor: 'pointer' }}>
+                  En Çok Tercih Edilen (Öne Çıkan) Olarak İşaretle 🌟
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+                <button type="button" className="btn-secondary" onClick={() => setEditingService(null)} style={{ flex: 1, justifyContent: 'center' }}>
+                  İptal
+                </button>
+                <button type="submit" className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
+                  <Check size={18} /> Güncelle ve Kaydet
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Inline Quick Add Service Modal */}
+      {isAddingService && (
+        <div className="modal-overlay" onClick={() => setIsAddingService(false)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '580px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h3 className="font-serif gradient-title" style={{ fontSize: '1.4rem', margin: 0 }}>
+                ✦ Yeni Hizmet Paketi Oluştur
+              </h3>
+              <button onClick={() => setIsAddingService(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateNewService}>
+              <div className="form-group">
+                <label className="form-label">Hizmet Başlığı</label>
+                <input 
+                  type="text" 
+                  className="form-input"
+                  placeholder="Örn: Karma & Doğum Haritası Analizi"
+                  value={newTitle}
+                  onChange={e => setNewTitle(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Kategori</label>
+                  <select 
+                    className="form-input"
+                    value={newCategory}
+                    onChange={e => setNewCategory(e.target.value)}
+                  >
+                    <option value="Natal">Natal</option>
+                    <option value="İlişki">İlişki</option>
+                    <option value="Öngörü">Öngörü</option>
+                    <option value="Rektifikasyon">Rektifikasyon</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Ücret (TL)</label>
+                  <input 
+                    type="number" 
+                    className="form-input"
+                    value={newPrice}
+                    onChange={e => setNewPrice(Number(e.target.value))}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Süre (Dk)</label>
+                  <input 
+                    type="number" 
+                    className="form-input"
+                    value={newDuration}
+                    onChange={e => setNewDuration(Number(e.target.value))}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Açıklama Metni</label>
+                <textarea 
+                  className="form-textarea"
+                  rows={3}
+                  placeholder="Hizmet detayları ve kimler için uygun olduğu..."
+                  value={newDesc}
+                  onChange={e => setNewDesc(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Özellikler (Her satıra bir özellik ekleyin)</label>
+                <textarea 
+                  className="form-textarea"
+                  rows={4}
+                  placeholder={'60 Dakika Birebir Görüşme\nDoğum Haritası Analizi PDF\nSes Kaydı Hediye'}
+                  value={newFeatures}
+                  onChange={e => setNewFeatures(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <input 
+                  type="checkbox" 
+                  id="new-pop-check"
+                  checked={newPopular}
+                  onChange={e => setNewPopular(e.target.checked)}
+                />
+                <label htmlFor="new-pop-check" style={{ color: '#fff', fontSize: '0.9rem', cursor: 'pointer' }}>
+                  En Çok Tercih Edilen (Öne Çıkan) Olarak İşaretle 🌟
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem' }}>
+                <button type="button" className="btn-secondary" onClick={() => setIsAddingService(false)} style={{ flex: 1, justifyContent: 'center' }}>
+                  İptal
+                </button>
+                <button type="submit" className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
+                  <Plus size={18} /> Paketi Ekle
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </section>
   );
 };
+

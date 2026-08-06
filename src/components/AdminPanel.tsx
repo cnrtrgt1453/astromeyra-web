@@ -2,16 +2,16 @@ import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
 import type { Service, DailyQuote } from '../types';
 import { DEFAULT_REAL_AVATAR } from '../data/initialData';
-import { 
-  ShieldCheck, 
-  Quote, 
-  Tag, 
-  Calendar, 
-  BarChart3, 
-  Plus, 
-  Edit, 
-  Trash2, 
-  X, 
+import {
+  ShieldCheck,
+  Quote,
+  Tag,
+  Calendar,
+  BarChart3,
+  Plus,
+  Edit,
+  Trash2,
+  X,
   Sparkles,
   Save,
   LogOut,
@@ -32,16 +32,17 @@ import { Pagination } from './Pagination';
 
 const InstagramIcon: React.FC<{ size?: number; color?: string }> = ({ size = 18, color = 'currentColor' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
   </svg>
 );
 
 export const AdminPanel: React.FC = () => {
-  const { 
-    isAdminPanelOpen, 
-    setIsAdminPanelOpen, 
+  const {
+    isAdminPanelOpen,
+    setIsAdminPanelOpen,
+    setCurrentView,
     logoutAdmin,
     dailyQuote,
     updateDailyQuote,
@@ -432,9 +433,9 @@ export const AdminPanel: React.FC = () => {
 
   // Filtered Quote History
   const filteredQuotesHistory = quotesHistory.filter(q => {
-    const matchesSearch = q.content.toLowerCase().includes(historySearch.toLowerCase()) || 
-                          q.author.toLowerCase().includes(historySearch.toLowerCase()) ||
-                          q.date.toLowerCase().includes(historySearch.toLowerCase());
+    const matchesSearch = q.content.toLowerCase().includes(historySearch.toLowerCase()) ||
+      q.author.toLowerCase().includes(historySearch.toLowerCase()) ||
+      q.date.toLowerCase().includes(historySearch.toLowerCase());
     if (historyMonthFilter === 'Tümü') return matchesSearch;
     return matchesSearch && q.date.includes(historyMonthFilter);
   });
@@ -534,9 +535,12 @@ export const AdminPanel: React.FC = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-          <button 
+          <button
             type="button"
-            onClick={() => setIsAdminPanelOpen(false)}
+            onClick={() => {
+              setCurrentView('home');
+              setIsAdminPanelOpen(false);
+            }}
             className="btn-gold-outline"
             style={{ fontSize: '0.88rem', padding: '0.55rem 1.15rem', gap: '0.45rem', borderRadius: '30px' }}
           >
@@ -544,20 +548,20 @@ export const AdminPanel: React.FC = () => {
             Siteye Geri Dön
           </button>
 
-          <button 
+          <button
             type="button"
             onClick={logoutAdmin}
-            style={{ 
-              background: 'rgba(239, 68, 68, 0.15)', 
-              color: '#ef4444', 
-              border: '1px solid rgba(239, 68, 68, 0.3)', 
-              padding: '0.55rem 1.1rem', 
-              borderRadius: '30px', 
-              cursor: 'pointer', 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '0.4rem', 
-              fontSize: '0.85rem', 
+            style={{
+              background: 'rgba(239, 68, 68, 0.15)',
+              color: '#ef4444',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+              padding: '0.55rem 1.1rem',
+              borderRadius: '30px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontSize: '0.85rem',
               fontWeight: 600,
               transition: 'var(--transition)'
             }}
@@ -588,7 +592,7 @@ export const AdminPanel: React.FC = () => {
 
         {/* Navigation Tabs */}
         <div style={{ display: 'flex', gap: '0.4rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-          <button 
+          <button
             onClick={() => setActiveTab('quote')}
             style={{
               background: activeTab === 'quote' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -607,7 +611,7 @@ export const AdminPanel: React.FC = () => {
             <Quote size={16} /> Günün Sözünü Paylaş
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('history')}
             style={{
               background: activeTab === 'history' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -626,7 +630,7 @@ export const AdminPanel: React.FC = () => {
             <HistoryIcon size={16} /> Aylık Söz Geçmişi & Arşivi ({quotesHistory.length})
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('profile')}
             style={{
               background: activeTab === 'profile' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -645,7 +649,7 @@ export const AdminPanel: React.FC = () => {
             <ImageIcon size={16} /> Fotoğraf & Profil Yönetimi
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('services')}
             style={{
               background: activeTab === 'services' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -664,7 +668,7 @@ export const AdminPanel: React.FC = () => {
             <Tag size={16} /> Hizmetler & Paketler
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('appointments')}
             style={{
               background: activeTab === 'appointments' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -683,7 +687,7 @@ export const AdminPanel: React.FC = () => {
             <Calendar size={16} /> Randevular ({pendingBookings > 0 ? `${pendingBookings} Bekliyor` : totalBookings})
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('users')}
             style={{
               background: activeTab === 'users' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -702,7 +706,7 @@ export const AdminPanel: React.FC = () => {
             <Users size={16} /> Kayıtlı Danışanlar ({registeredUsers.length})
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('messages')}
             style={{
               background: activeTab === 'messages' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -721,7 +725,7 @@ export const AdminPanel: React.FC = () => {
             <MessageSquare size={16} /> Mesajlar & IBAN ({messages.length})
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('stats')}
             style={{
               background: activeTab === 'stats' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -740,7 +744,7 @@ export const AdminPanel: React.FC = () => {
             <BarChart3 size={16} /> Gelir & İstatistik
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('siteSettings')}
             style={{
               background: activeTab === 'siteSettings' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -759,7 +763,7 @@ export const AdminPanel: React.FC = () => {
             <Sparkles size={16} /> Manşet & Duyurular
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('paymentSettings')}
             style={{
               background: activeTab === 'paymentSettings' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -778,7 +782,7 @@ export const AdminPanel: React.FC = () => {
             <CreditCard size={16} /> Banka & IBAN
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('themeSettings')}
             style={{
               background: activeTab === 'themeSettings' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -797,7 +801,7 @@ export const AdminPanel: React.FC = () => {
             <Edit size={16} /> Tema & Renkler
           </button>
 
-          <button 
+          <button
             onClick={() => setActiveTab('zodiacMessages')}
             style={{
               background: activeTab === 'zodiacMessages' ? 'var(--gold-primary)' : 'rgba(255,255,255,0.05)',
@@ -934,7 +938,7 @@ export const AdminPanel: React.FC = () => {
             <form onSubmit={handleQuoteSubmit}>
               <div className="form-group">
                 <label className="form-label">Günün Astroloji Sözü / Yorumu</label>
-                <textarea 
+                <textarea
                   className="form-textarea"
                   rows={4}
                   value={quoteContent}
@@ -947,7 +951,7 @@ export const AdminPanel: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
                 <div className="form-group">
                   <label className="form-label">Yazar / İmza</label>
-                  <input 
+                  <input
                     type="text"
                     className="form-input"
                     value={quoteAuthor}
@@ -958,7 +962,7 @@ export const AdminPanel: React.FC = () => {
 
                 <div className="form-group">
                   <label className="form-label">Odak Burç</label>
-                  <select 
+                  <select
                     className="form-select"
                     value={quoteZodiac}
                     onChange={e => setQuoteZodiac(e.target.value)}
@@ -981,7 +985,7 @@ export const AdminPanel: React.FC = () => {
 
                 <div className="form-group">
                   <label className="form-label">Etiket / Kategori</label>
-                  <input 
+                  <input
                     type="text"
                     className="form-input"
                     value={quoteTag}
@@ -991,7 +995,7 @@ export const AdminPanel: React.FC = () => {
               </div>
 
               <div style={{ display: 'flex', gap: '0.85rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
-                <button 
+                <button
                   type="submit"
                   className="btn-primary"
                   style={{ padding: '0.85rem 1.75rem', fontSize: '0.95rem' }}
@@ -1000,7 +1004,7 @@ export const AdminPanel: React.FC = () => {
                   Günün Sözünü Yayınla & Arşive Ekle
                 </button>
 
-                <button 
+                <button
                   type="button"
                   onClick={() => setInstagramModalQuote({
                     id: 'temp-preview',
@@ -1036,7 +1040,7 @@ export const AdminPanel: React.FC = () => {
 
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <div style={{ position: 'relative' }}>
-                  <input 
+                  <input
                     type="text"
                     className="form-input"
                     placeholder="Sözlerde ara..."
@@ -1047,7 +1051,7 @@ export const AdminPanel: React.FC = () => {
                   <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
                 </div>
 
-                <select 
+                <select
                   className="form-select"
                   value={historyMonthFilter}
                   onChange={e => handleHistoryMonthChange(e.target.value)}
@@ -1068,80 +1072,80 @@ export const AdminPanel: React.FC = () => {
               </div>
             ) : (
               <>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                {paginatedHistory.map(q => {
-                  const isCurrent = dailyQuote.id === q.id || dailyQuote.content === q.content;
-                  return (
-                    <div 
-                      key={q.id}
-                      style={{
-                        background: isCurrent ? 'rgba(243, 198, 66, 0.08)' : 'rgba(255, 255, 255, 0.04)',
-                        border: isCurrent ? '1px solid var(--gold-primary)' : '1px solid rgba(255, 255, 255, 0.08)',
-                        borderRadius: '12px',
-                        padding: '1.25rem',
-                        position: 'relative'
-                      }}
-                    >
-                      {isCurrent && (
-                        <span style={{ position: 'absolute', top: '12px', right: '16px', background: 'var(--gold-primary)', color: '#000', fontSize: '0.7rem', fontWeight: 800, padding: '2px 8px', borderRadius: '10px' }}>
-                          ŞU AN YAYINDA 🌟
-                        </span>
-                      )}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                  {paginatedHistory.map(q => {
+                    const isCurrent = dailyQuote.id === q.id || dailyQuote.content === q.content;
+                    return (
+                      <div
+                        key={q.id}
+                        style={{
+                          background: isCurrent ? 'rgba(243, 198, 66, 0.08)' : 'rgba(255, 255, 255, 0.04)',
+                          border: isCurrent ? '1px solid var(--gold-primary)' : '1px solid rgba(255, 255, 255, 0.08)',
+                          borderRadius: '12px',
+                          padding: '1.25rem',
+                          position: 'relative'
+                        }}
+                      >
+                        {isCurrent && (
+                          <span style={{ position: 'absolute', top: '12px', right: '16px', background: 'var(--gold-primary)', color: '#000', fontSize: '0.7rem', fontWeight: 800, padding: '2px 8px', borderRadius: '10px' }}>
+                            ŞU AN YAYINDA 🌟
+                          </span>
+                        )}
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '0.8rem', color: 'var(--gold-primary)', fontWeight: 600 }}>
-                        <Calendar size={14} />
-                        <span>{q.date}</span>
-                        <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
-                        <span style={{ color: '#d8b4fe' }}>Odak: {q.zodiacSign || 'Tüm Burçlar'}</span>
-                        <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
-                        <span style={{ color: 'var(--text-muted)' }}>{q.tag}</span>
-                      </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '0.8rem', color: 'var(--gold-primary)', fontWeight: 600 }}>
+                          <Calendar size={14} />
+                          <span>{q.date}</span>
+                          <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
+                          <span style={{ color: '#d8b4fe' }}>Odak: {q.zodiacSign || 'Tüm Burçlar'}</span>
+                          <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
+                          <span style={{ color: 'var(--text-muted)' }}>{q.tag}</span>
+                        </div>
 
-                      <blockquote className="font-serif" style={{ fontSize: '1.05rem', fontStyle: 'italic', color: '#fff', margin: '0.4rem 0 0.8rem', lineHeight: 1.5 }}>
-                        "{q.content}"
-                      </blockquote>
+                        <blockquote className="font-serif" style={{ fontSize: '1.05rem', fontStyle: 'italic', color: '#fff', margin: '0.4rem 0 0.8rem', lineHeight: 1.5 }}>
+                          "{q.content}"
+                        </blockquote>
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.6rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Yazar: <strong>{q.author}</strong></span>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.6rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                          <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Yazar: <strong>{q.author}</strong></span>
 
-                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                          <button 
-                            onClick={() => setInstagramModalQuote(q)}
-                            style={{ background: 'linear-gradient(135deg, rgba(225, 48, 108, 0.2), rgba(131, 58, 180, 0.2))', border: '1px solid #e1306c', color: '#e1306c', padding: '0.35rem 0.75rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
-                          >
-                            <InstagramIcon size={14} /> Instagram Görseli
-                          </button>
-
-                          {!isCurrent && (
-                            <button 
-                              onClick={() => setQuoteAsCurrent(q)}
-                              style={{ background: 'rgba(74, 222, 128, 0.15)', border: '1px solid #4ade80', color: '#4ade80', padding: '0.35rem 0.75rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+                          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                            <button
+                              onClick={() => setInstagramModalQuote(q)}
+                              style={{ background: 'linear-gradient(135deg, rgba(225, 48, 108, 0.2), rgba(131, 58, 180, 0.2))', border: '1px solid #e1306c', color: '#e1306c', padding: '0.35rem 0.75rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
                             >
-                              <Check size={14} /> Bugünün Sözü Yap
+                              <InstagramIcon size={14} /> Instagram Görseli
                             </button>
-                          )}
 
-                          <button 
-                            onClick={() => deleteQuoteFromHistory(q.id)}
-                            style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', padding: '0.35rem 0.6rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
-                          >
-                            <Trash2 size={14} /> Sil
-                          </button>
+                            {!isCurrent && (
+                              <button
+                                onClick={() => setQuoteAsCurrent(q)}
+                                style={{ background: 'rgba(74, 222, 128, 0.15)', border: '1px solid #4ade80', color: '#4ade80', padding: '0.35rem 0.75rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+                              >
+                                <Check size={14} /> Bugünün Sözü Yap
+                              </button>
+                            )}
+
+                            <button
+                              onClick={() => deleteQuoteFromHistory(q.id)}
+                              style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', padding: '0.35rem 0.6rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
+                            >
+                              <Trash2 size={14} /> Sil
+                            </button>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
 
-              <Pagination
-                currentPage={historyPage}
-                totalPages={historyTotalPages}
-                totalItems={filteredQuotesHistory.length}
-                itemsPerPage={ITEMS_PER_PAGE}
-                onPageChange={setHistoryPage}
-                itemLabel="söz"
-              />
+                <Pagination
+                  currentPage={historyPage}
+                  totalPages={historyTotalPages}
+                  totalItems={filteredQuotesHistory.length}
+                  itemsPerPage={ITEMS_PER_PAGE}
+                  onPageChange={setHistoryPage}
+                  itemLabel="söz"
+                />
               </>
             )}
           </div>
@@ -1160,9 +1164,9 @@ export const AdminPanel: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: '1.5rem', marginBottom: '1.5rem', alignItems: 'start' }}>
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ width: '120px', height: '120px', margin: '0 auto 0.5rem', borderRadius: '50%', overflow: 'hidden', border: '3px solid var(--gold-primary)', boxShadow: '0 0 20px rgba(243, 198, 66, 0.3)' }}>
-                      <img 
-                        src={profileAvatar} 
-                        alt="Profil Önizleme" 
+                      <img
+                        src={profileAvatar}
+                        alt="Profil Önizleme"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                     </div>
@@ -1238,7 +1242,7 @@ export const AdminPanel: React.FC = () => {
                     {/* URL Input */}
                     <div className="form-group">
                       <label className="form-label">Profil Fotoğrafı Bağlantısı (URL, Resim Linki veya Görsel Yolu)</label>
-                      <input 
+                      <input
                         type="text"
                         className="form-input"
                         placeholder="https://... veya /astrologer_meyra.png"
@@ -1275,7 +1279,7 @@ export const AdminPanel: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div className="form-group">
                     <label className="form-label">Astrolog İsim Soyisim</label>
-                    <input 
+                    <input
                       type="text"
                       className="form-input"
                       value={profileName}
@@ -1286,7 +1290,7 @@ export const AdminPanel: React.FC = () => {
 
                   <div className="form-group">
                     <label className="form-label">Uzmanlık Unvanı</label>
-                    <input 
+                    <input
                       type="text"
                       className="form-input"
                       value={profileTitle}
@@ -1298,7 +1302,7 @@ export const AdminPanel: React.FC = () => {
 
                 <div className="form-group">
                   <label className="form-label">Biyografi & Özgeçmiş Metni</label>
-                  <textarea 
+                  <textarea
                     className="form-textarea"
                     rows={3}
                     value={profileBio}
@@ -1310,7 +1314,7 @@ export const AdminPanel: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div className="form-group">
                     <label className="form-label">Mesleki Tecrübe Süresi (Yıl)</label>
-                    <input 
+                    <input
                       type="number"
                       className="form-input"
                       value={profileExp}
@@ -1321,7 +1325,7 @@ export const AdminPanel: React.FC = () => {
 
                   <div className="form-group">
                     <label className="form-label">Tamamlanan Analiz / Danışmanlık Sayısı</label>
-                    <input 
+                    <input
                       type="number"
                       className="form-input"
                       value={profileConsultations}
@@ -1331,7 +1335,7 @@ export const AdminPanel: React.FC = () => {
                   </div>
                 </div>
 
-                <button 
+                <button
                   type="submit"
                   className="btn-primary"
                   style={{ padding: '0.8rem 1.75rem', marginTop: '0.5rem', fontSize: '0.95rem' }}
@@ -1357,7 +1361,7 @@ export const AdminPanel: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '0.75rem' }}>
                   <div className="form-group">
                     <label className="form-label">Hizmet Başlığı</label>
-                    <input 
+                    <input
                       type="text"
                       className="form-input"
                       placeholder="Örn: Karma Astroloji Analizi"
@@ -1369,7 +1373,7 @@ export const AdminPanel: React.FC = () => {
 
                   <div className="form-group">
                     <label className="form-label">Kategori</label>
-                    <select 
+                    <select
                       className="form-select"
                       value={serviceCategory}
                       onChange={e => setServiceCategory(e.target.value as Service['category'])}
@@ -1383,7 +1387,7 @@ export const AdminPanel: React.FC = () => {
 
                   <div className="form-group">
                     <label className="form-label">Fiyat ({serviceCurrency})</label>
-                    <input 
+                    <input
                       type="number"
                       className="form-input"
                       placeholder="2500"
@@ -1395,7 +1399,7 @@ export const AdminPanel: React.FC = () => {
 
                   <div className="form-group">
                     <label className="form-label">Süre (Dk)</label>
-                    <input 
+                    <input
                       type="number"
                       className="form-input"
                       placeholder="60"
@@ -1408,7 +1412,7 @@ export const AdminPanel: React.FC = () => {
 
                 <div className="form-group">
                   <label className="form-label">Hizmet Açıklaması</label>
-                  <textarea 
+                  <textarea
                     className="form-textarea"
                     rows={2}
                     placeholder="Danışmanlığın detaylarını açıklayın..."
@@ -1420,7 +1424,7 @@ export const AdminPanel: React.FC = () => {
 
                 <div className="form-group">
                   <label className="form-label">Paket İçerik Maddeleri (Her satıra 1 madde yazın)</label>
-                  <textarea 
+                  <textarea
                     className="form-textarea"
                     rows={3}
                     placeholder="60 Dakika Birebir Görüşme&#10;PDF Harita Raporu&#10;Ses Kaydı"
@@ -1431,7 +1435,7 @@ export const AdminPanel: React.FC = () => {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem' }}>
-                    <input 
+                    <input
                       type="checkbox"
                       checked={servicePopular}
                       onChange={e => setServicePopular(e.target.checked)}
@@ -1460,7 +1464,7 @@ export const AdminPanel: React.FC = () => {
             <h4 style={{ color: '#fff', fontSize: '1rem', marginBottom: '1rem' }}>Aktif Hizmet ve Fiyat Listesi ({services.length})</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {services.map(srv => (
-                <div 
+                <div
                   key={srv.id}
                   style={{
                     background: 'rgba(255, 255, 255, 0.04)',
@@ -1491,14 +1495,14 @@ export const AdminPanel: React.FC = () => {
                     </div>
 
                     <div style={{ display: 'flex', gap: '0.4rem' }}>
-                      <button 
+                      <button
                         onClick={() => startEditingService(srv)}
                         style={{ background: 'rgba(255, 255, 255, 0.08)', border: 'none', color: '#fff', padding: '0.4rem 0.75rem', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem' }}
                       >
                         <Edit size={14} /> Düzenle
                       </button>
 
-                      <button 
+                      <button
                         onClick={() => deleteService(srv.id)}
                         style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', padding: '0.4rem 0.6rem', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem' }}
                       >
@@ -1527,115 +1531,115 @@ export const AdminPanel: React.FC = () => {
               </div>
             ) : (
               <>
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem', textAlign: 'left' }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: 'var(--gold-primary)' }}>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Kod / Danışan</th>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Hizmet</th>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Randevu Tarihi & Saati</th>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Doğum Bilgileri</th>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Durum</th>
-                      <th style={{ padding: '0.75rem 0.5rem', textAlign: 'right' }}>İşlem</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedAppointments.map(apt => (
-                      <tr key={apt.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                        <td style={{ padding: '0.75rem 0.5rem' }}>
-                          <div style={{ fontWeight: 600, color: '#fff' }}>{apt.clientName}</div>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{apt.clientEmail}</div>
-                          <span style={{ fontSize: '0.7rem', color: 'var(--gold-primary)' }}>{apt.id}</span>
-                        </td>
-
-                        <td style={{ padding: '0.75rem 0.5rem' }}>
-                          <div style={{ color: '#fff' }}>{apt.serviceTitle}</div>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--gold-primary)', fontWeight: 600 }}>{apt.price} {apt.currency}</div>
-                        </td>
-
-                        <td style={{ padding: '0.75rem 0.5rem' }}>
-                          <div style={{ color: '#fff' }}>{apt.appointmentDate}</div>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{apt.timeSlot}</div>
-                        </td>
-
-                        <td style={{ padding: '0.75rem 0.5rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                          <div>Tarih: {apt.birthDate}</div>
-                          <div>Saat: {apt.birthTime}</div>
-                          <div>Yer: {apt.birthCity}</div>
-                          {apt.notes && <div style={{ color: '#d8b4fe', fontStyle: 'italic', marginTop: '2px' }}>Not: "{apt.notes}"</div>}
-                        </td>
-
-                        <td style={{ padding: '0.75rem 0.5rem' }}>
-                          <span style={{
-                            padding: '0.2rem 0.6rem',
-                            borderRadius: '10px',
-                            fontSize: '0.75rem',
-                            fontWeight: 600,
-                            background: apt.status === 'Onaylandı' ? 'rgba(74,222,128,0.15)' : apt.status === 'Tamamlandı' ? 'rgba(157,78,221,0.15)' : apt.status === 'İptal Edildi' ? 'rgba(239,68,68,0.15)' : 'rgba(243,198,66,0.15)',
-                            color: apt.status === 'Onaylandı' ? '#4ade80' : apt.status === 'Tamamlandı' ? '#d8b4fe' : apt.status === 'İptal Edildi' ? '#ef4444' : '#f3c642'
-                          }}>
-                            {apt.status}
-                          </span>
-                        </td>
-
-                        <td style={{ padding: '0.75rem 0.5rem', textAlign: 'right' }}>
-                          <div style={{ display: 'flex', gap: '0.35rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                            <button 
-                              onClick={() => {
-                                setSelectedMemberEmail(apt.clientEmail);
-                                setActiveTab('messages');
-                              }}
-                              title="Mesaj & IBAN Bilgisi Gönder"
-                              style={{ background: 'rgba(243, 198, 66, 0.2)', border: '1px solid var(--gold-primary)', color: 'var(--gold-primary)', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontWeight: 600 }}
-                            >
-                              <MessageSquare size={13} /> IBAN / Mesaj
-                            </button>
-
-                            {apt.status !== 'Onaylandı' && (
-                              <button 
-                                onClick={() => updateAppointmentStatus(apt.id, 'Onaylandı')}
-                                title="Randevuyu Onayla"
-                                style={{ background: 'rgba(74, 222, 128, 0.2)', border: '1px solid #4ade80', color: '#4ade80', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem' }}
-                              >
-                                Onayla
-                              </button>
-                            )}
-
-                            {apt.status !== 'Tamamlandı' && (
-                              <button 
-                                onClick={() => updateAppointmentStatus(apt.id, 'Tamamlandı')}
-                                title="Tamamlandı Olarak İşaretle"
-                                style={{ background: 'rgba(157, 78, 221, 0.2)', border: '1px solid #9d4edd', color: '#d8b4fe', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem' }}
-                              >
-                                Tamamlandı
-                              </button>
-                            )}
-
-                            {apt.status !== 'İptal Edildi' && (
-                              <button 
-                                onClick={() => updateAppointmentStatus(apt.id, 'İptal Edildi')}
-                                title="İptal Et"
-                                style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#ef4444', padding: '0.3rem 0.5rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem' }}
-                              >
-                                İptal
-                              </button>
-                            )}
-                          </div>
-                        </td>
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem', textAlign: 'left' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: 'var(--gold-primary)' }}>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Kod / Danışan</th>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Hizmet</th>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Randevu Tarihi & Saati</th>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Doğum Bilgileri</th>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Durum</th>
+                        <th style={{ padding: '0.75rem 0.5rem', textAlign: 'right' }}>İşlem</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {paginatedAppointments.map(apt => (
+                        <tr key={apt.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '0.75rem 0.5rem' }}>
+                            <div style={{ fontWeight: 600, color: '#fff' }}>{apt.clientName}</div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{apt.clientEmail}</div>
+                            <span style={{ fontSize: '0.7rem', color: 'var(--gold-primary)' }}>{apt.id}</span>
+                          </td>
 
-              <Pagination
-                currentPage={appointmentsPage}
-                totalPages={appointmentsTotalPages}
-                totalItems={appointments.length}
-                itemsPerPage={ITEMS_PER_PAGE}
-                onPageChange={setAppointmentsPage}
-                itemLabel="randevu"
-              />
+                          <td style={{ padding: '0.75rem 0.5rem' }}>
+                            <div style={{ color: '#fff' }}>{apt.serviceTitle}</div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--gold-primary)', fontWeight: 600 }}>{apt.price} {apt.currency}</div>
+                          </td>
+
+                          <td style={{ padding: '0.75rem 0.5rem' }}>
+                            <div style={{ color: '#fff' }}>{apt.appointmentDate}</div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{apt.timeSlot}</div>
+                          </td>
+
+                          <td style={{ padding: '0.75rem 0.5rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                            <div>Tarih: {apt.birthDate}</div>
+                            <div>Saat: {apt.birthTime}</div>
+                            <div>Yer: {apt.birthCity}</div>
+                            {apt.notes && <div style={{ color: '#d8b4fe', fontStyle: 'italic', marginTop: '2px' }}>Not: "{apt.notes}"</div>}
+                          </td>
+
+                          <td style={{ padding: '0.75rem 0.5rem' }}>
+                            <span style={{
+                              padding: '0.2rem 0.6rem',
+                              borderRadius: '10px',
+                              fontSize: '0.75rem',
+                              fontWeight: 600,
+                              background: apt.status === 'Onaylandı' ? 'rgba(74,222,128,0.15)' : apt.status === 'Tamamlandı' ? 'rgba(157,78,221,0.15)' : apt.status === 'İptal Edildi' ? 'rgba(239,68,68,0.15)' : 'rgba(243,198,66,0.15)',
+                              color: apt.status === 'Onaylandı' ? '#4ade80' : apt.status === 'Tamamlandı' ? '#d8b4fe' : apt.status === 'İptal Edildi' ? '#ef4444' : '#f3c642'
+                            }}>
+                              {apt.status}
+                            </span>
+                          </td>
+
+                          <td style={{ padding: '0.75rem 0.5rem', textAlign: 'right' }}>
+                            <div style={{ display: 'flex', gap: '0.35rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                              <button
+                                onClick={() => {
+                                  setSelectedMemberEmail(apt.clientEmail);
+                                  setActiveTab('messages');
+                                }}
+                                title="Mesaj & IBAN Bilgisi Gönder"
+                                style={{ background: 'rgba(243, 198, 66, 0.2)', border: '1px solid var(--gold-primary)', color: 'var(--gold-primary)', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontWeight: 600 }}
+                              >
+                                <MessageSquare size={13} /> IBAN / Mesaj
+                              </button>
+
+                              {apt.status !== 'Onaylandı' && (
+                                <button
+                                  onClick={() => updateAppointmentStatus(apt.id, 'Onaylandı')}
+                                  title="Randevuyu Onayla"
+                                  style={{ background: 'rgba(74, 222, 128, 0.2)', border: '1px solid #4ade80', color: '#4ade80', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem' }}
+                                >
+                                  Onayla
+                                </button>
+                              )}
+
+                              {apt.status !== 'Tamamlandı' && (
+                                <button
+                                  onClick={() => updateAppointmentStatus(apt.id, 'Tamamlandı')}
+                                  title="Tamamlandı Olarak İşaretle"
+                                  style={{ background: 'rgba(157, 78, 221, 0.2)', border: '1px solid #9d4edd', color: '#d8b4fe', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem' }}
+                                >
+                                  Tamamlandı
+                                </button>
+                              )}
+
+                              {apt.status !== 'İptal Edildi' && (
+                                <button
+                                  onClick={() => updateAppointmentStatus(apt.id, 'İptal Edildi')}
+                                  title="İptal Et"
+                                  style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#ef4444', padding: '0.3rem 0.5rem', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem' }}
+                                >
+                                  İptal
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <Pagination
+                  currentPage={appointmentsPage}
+                  totalPages={appointmentsTotalPages}
+                  totalItems={appointments.length}
+                  itemsPerPage={ITEMS_PER_PAGE}
+                  onPageChange={setAppointmentsPage}
+                  itemLabel="randevu"
+                />
               </>
             )}
           </div>
@@ -1656,7 +1660,7 @@ export const AdminPanel: React.FC = () => {
               </div>
 
               <div style={{ position: 'relative' }}>
-                <input 
+                <input
                   type="text"
                   className="form-input"
                   placeholder="İsim veya Gmail ara..."
@@ -1674,30 +1678,30 @@ export const AdminPanel: React.FC = () => {
               </div>
             ) : (
               <>
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem', textAlign: 'left' }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: 'var(--gold-primary)' }}>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Danışan Profil</th>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Gmail Adresi</th>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Oturum Yöntemi</th>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Kayıt Tarihi</th>
-                      <th style={{ padding: '0.75rem 0.5rem' }}>Son Giriş</th>
-                      <th style={{ padding: '0.75rem 0.5rem', textAlign: 'center' }}>Giriş Sayısı</th>
-                      <th style={{ padding: '0.75rem 0.5rem', textAlign: 'right' }}>Randevuları</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedUsers.map(u => {
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem', textAlign: 'left' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: 'var(--gold-primary)' }}>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Danışan Profil</th>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Gmail Adresi</th>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Oturum Yöntemi</th>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Kayıt Tarihi</th>
+                        <th style={{ padding: '0.75rem 0.5rem' }}>Son Giriş</th>
+                        <th style={{ padding: '0.75rem 0.5rem', textAlign: 'center' }}>Giriş Sayısı</th>
+                        <th style={{ padding: '0.75rem 0.5rem', textAlign: 'right' }}>Randevuları</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginatedUsers.map(u => {
                         const userApts = appointments.filter(a => a.clientEmail.toLowerCase() === u.email.toLowerCase()).length;
                         return (
                           <tr key={u.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                             <td style={{ padding: '0.75rem 0.5rem' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                                <img 
-                                  src={u.avatar} 
-                                  alt={u.name} 
-                                  style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--gold-primary)' }} 
+                                <img
+                                  src={u.avatar}
+                                  alt={u.name}
+                                  style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--gold-primary)' }}
                                 />
                                 <div>
                                   <div style={{ fontWeight: 600, color: '#fff' }}>{u.name}</div>
@@ -1741,7 +1745,7 @@ export const AdminPanel: React.FC = () => {
                                   {userApts > 0 ? `${userApts} Randevu` : 'Randevusuz'}
                                 </span>
 
-                                <button 
+                                <button
                                   onClick={() => {
                                     setSelectedMemberEmail(u.email);
                                     setActiveTab('messages');
@@ -1756,18 +1760,18 @@ export const AdminPanel: React.FC = () => {
                           </tr>
                         );
                       })}
-                  </tbody>
-                </table>
-              </div>
+                    </tbody>
+                  </table>
+                </div>
 
-              <Pagination
-                currentPage={usersPage}
-                totalPages={usersTotalPages}
-                totalItems={filteredUsers.length}
-                itemsPerPage={ITEMS_PER_PAGE}
-                onPageChange={setUsersPage}
-                itemLabel="danışan"
-              />
+                <Pagination
+                  currentPage={usersPage}
+                  totalPages={usersTotalPages}
+                  totalItems={filteredUsers.length}
+                  itemsPerPage={ITEMS_PER_PAGE}
+                  onPageChange={setUsersPage}
+                  itemLabel="danışan"
+                />
               </>
             )}
           </div>
@@ -1869,7 +1873,7 @@ export const AdminPanel: React.FC = () => {
                   <div style={{ padding: '0.85rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
                     <div style={{ position: 'relative' }}>
                       <Search size={15} color="var(--text-muted)" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
-                      <input 
+                      <input
                         type="text"
                         className="form-input"
                         placeholder="Sohbet ara..."
@@ -1883,15 +1887,15 @@ export const AdminPanel: React.FC = () => {
                   {/* Member Contacts List */}
                   <div className="custom-scrollbar" style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
                     {memberGroups
-                      .filter(g => 
-                        !msgSearchTerm || 
-                        g.memberName.toLowerCase().includes(msgSearchTerm.toLowerCase()) || 
+                      .filter(g =>
+                        !msgSearchTerm ||
+                        g.memberName.toLowerCase().includes(msgSearchTerm.toLowerCase()) ||
                         g.memberEmail.toLowerCase().includes(msgSearchTerm.toLowerCase())
                       )
                       .map(group => {
                         const isSelected = (selectedMemberEmail || memberGroups[0]?.memberEmail)?.toLowerCase() === group.memberEmail.toLowerCase();
                         return (
-                          <div 
+                          <div
                             key={group.memberEmail}
                             onClick={() => setSelectedMemberEmail(group.memberEmail)}
                             style={{
@@ -1913,10 +1917,10 @@ export const AdminPanel: React.FC = () => {
                             }}
                           >
                             <div style={{ position: 'relative' }}>
-                              <img 
-                                src={group.memberAvatar} 
-                                alt={group.memberName} 
-                                style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: isSelected ? '1.5px solid var(--gold-primary)' : '1px solid rgba(255,255,255,0.2)' }} 
+                              <img
+                                src={group.memberAvatar}
+                                alt={group.memberName}
+                                style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: isSelected ? '1.5px solid var(--gold-primary)' : '1px solid rgba(255,255,255,0.2)' }}
                               />
                               {group.unreadCount > 0 && (
                                 <span style={{
@@ -1996,10 +2000,10 @@ export const AdminPanel: React.FC = () => {
                         alignItems: 'center'
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                          <img 
-                            src={activeSelectedGroup.memberAvatar} 
-                            alt={activeSelectedGroup.memberName} 
-                            style={{ width: '42px', height: '42px', borderRadius: '50%', objectFit: 'cover', border: '1.5px solid var(--gold-primary)' }} 
+                          <img
+                            src={activeSelectedGroup.memberAvatar}
+                            alt={activeSelectedGroup.memberName}
+                            style={{ width: '42px', height: '42px', borderRadius: '50%', objectFit: 'cover', border: '1.5px solid var(--gold-primary)' }}
                           />
                           <div>
                             <h4 style={{ margin: 0, color: '#fff', fontSize: '1.05rem', fontWeight: 700 }}>
@@ -2073,7 +2077,7 @@ export const AdminPanel: React.FC = () => {
                         {activeThreadMessages.map(msg => {
                           const isAdminMsg = msg.senderEmail.toLowerCase().includes('admin');
                           return (
-                            <div 
+                            <div
                               key={msg.id}
                               style={{
                                 alignSelf: isAdminMsg ? 'flex-end' : 'flex-start',
@@ -2082,11 +2086,11 @@ export const AdminPanel: React.FC = () => {
                               }}
                             >
                               <div style={{
-                                background: isAdminMsg 
-                                  ? 'linear-gradient(135deg, rgba(157, 78, 221, 0.3) 0%, rgba(100, 43, 153, 0.45) 100%)' 
+                                background: isAdminMsg
+                                  ? 'linear-gradient(135deg, rgba(157, 78, 221, 0.3) 0%, rgba(100, 43, 153, 0.45) 100%)'
                                   : 'rgba(255, 255, 255, 0.07)',
-                                border: isAdminMsg 
-                                  ? '1px solid rgba(157, 78, 221, 0.5)' 
+                                border: isAdminMsg
+                                  ? '1px solid rgba(157, 78, 221, 0.5)'
                                   : '1px solid rgba(255, 255, 255, 0.12)',
                                 borderRadius: isAdminMsg ? '16px 16px 2px 16px' : '16px 16px 16px 2px',
                                 padding: '0.85rem 1.1rem',
@@ -2150,7 +2154,7 @@ export const AdminPanel: React.FC = () => {
                       </div>
 
                       {/* Chat Input & Reply Footer */}
-                      <form 
+                      <form
                         onSubmit={handleSendThreadMessage}
                         style={{
                           padding: '0.85rem 1.25rem',
@@ -2159,7 +2163,7 @@ export const AdminPanel: React.FC = () => {
                         }}
                       >
                         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', marginBottom: includeIbanInThread ? '0.6rem' : '0' }}>
-                          <input 
+                          <input
                             type="text"
                             className="form-input"
                             placeholder={`${activeSelectedGroup.memberName} kişisine mesaj yazın...`}
@@ -2169,7 +2173,7 @@ export const AdminPanel: React.FC = () => {
                             style={{ flex: 1, fontSize: '0.875rem', height: '42px' }}
                           />
 
-                          <button 
+                          <button
                             type="button"
                             onClick={() => {
                               setIncludeIbanInThread(!includeIbanInThread);
@@ -2198,8 +2202,8 @@ export const AdminPanel: React.FC = () => {
                             IBAN
                           </button>
 
-                          <button 
-                            type="submit" 
+                          <button
+                            type="submit"
                             className="btn-primary"
                             style={{ height: '42px', padding: '0 1.25rem', fontSize: '0.88rem' }}
                           >
@@ -2208,7 +2212,7 @@ export const AdminPanel: React.FC = () => {
                         </div>
 
                         {includeIbanInThread && (
-                          <input 
+                          <input
                             type="text"
                             className="form-input"
                             placeholder="IBAN Detayı..."
@@ -2255,44 +2259,44 @@ export const AdminPanel: React.FC = () => {
 
                   <div className="form-group">
                     <label className="form-label">Ana Sayfa Büyük Başlık</label>
-                    <input 
-                      type="text" 
-                      className="form-input" 
+                    <input
+                      type="text"
+                      className="form-input"
                       value={heroTitle}
                       onChange={e => setHeroTitle(e.target.value)}
-                      required 
+                      required
                     />
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">Alt Açıklama Yazısı</label>
-                    <textarea 
-                      className="form-textarea" 
-                      rows={3} 
+                    <textarea
+                      className="form-textarea"
+                      rows={3}
                       value={heroSubtitle}
                       onChange={e => setHeroSubtitle(e.target.value)}
-                      required 
+                      required
                     />
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">Kampanya / Duyuru Bandı Metni</label>
-                    <input 
-                      type="text" 
-                      className="form-input" 
+                    <input
+                      type="text"
+                      className="form-input"
                       value={announcementBanner}
                       onChange={e => setAnnouncementBanner(e.target.value)}
-                      placeholder="Örn: ✨ Ağustos Ayına Özel %20 İndirim Fırsatı" 
+                      placeholder="Örn: ✨ Ağustos Ayına Özel %20 İndirim Fırsatı"
                     />
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem', marginBottom: '1rem' }}>
-                    <input 
-                      type="checkbox" 
-                      id="bannerActive" 
+                    <input
+                      type="checkbox"
+                      id="bannerActive"
                       checked={isBannerActive}
                       onChange={e => setIsBannerActive(e.target.checked)}
-                      style={{ width: '18px', height: '18px', cursor: 'pointer' }} 
+                      style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                     />
                     <label htmlFor="bannerActive" style={{ color: '#fff', fontSize: '0.9rem', cursor: 'pointer' }}>
                       Duyuru Bandını Sitede Göster (Aktif)
@@ -2302,18 +2306,18 @@ export const AdminPanel: React.FC = () => {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                     <div className="form-group">
                       <label className="form-label">1. Buton Yazısı</label>
-                      <input 
-                        type="text" 
-                        className="form-input" 
+                      <input
+                        type="text"
+                        className="form-input"
                         value={primaryBtnText}
                         onChange={e => setPrimaryBtnText(e.target.value)}
                       />
                     </div>
                     <div className="form-group">
                       <label className="form-label">2. Buton Yazısı</label>
-                      <input 
-                        type="text" 
-                        className="form-input" 
+                      <input
+                        type="text"
+                        className="form-input"
                         value={secondaryBtnText}
                         onChange={e => setSecondaryBtnText(e.target.value)}
                       />
@@ -2329,48 +2333,48 @@ export const AdminPanel: React.FC = () => {
 
                   <div className="form-group">
                     <label className="form-label">WhatsApp Numarası (Uluslararası Kod İle)</label>
-                    <input 
-                      type="text" 
-                      className="form-input" 
+                    <input
+                      type="text"
+                      className="form-input"
                       value={whatsappNumber}
                       onChange={e => setWhatsappNumber(e.target.value)}
-                      placeholder="+90 530 000 00 00" 
-                      required 
+                      placeholder="+90 530 000 00 00"
+                      required
                     />
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">Instagram Kullanıcı Adı</label>
-                    <input 
-                      type="text" 
-                      className="form-input" 
+                    <input
+                      type="text"
+                      className="form-input"
                       value={instagramUsername}
                       onChange={e => setInstagramUsername(e.target.value)}
-                      placeholder="astromeyra" 
-                      required 
+                      placeholder="astromeyra"
+                      required
                     />
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">İletişim E-posta Adresi</label>
-                    <input 
-                      type="email" 
-                      className="form-input" 
+                    <input
+                      type="email"
+                      className="form-input"
                       value={contactEmail}
                       onChange={e => setContactEmail(e.target.value)}
-                      required 
+                      required
                     />
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">Çalışma Saatleri & Konum Bilgisi</label>
-                    <input 
-                      type="text" 
-                      className="form-input" 
+                    <input
+                      type="text"
+                      className="form-input"
                       value={workingHours}
                       onChange={e => setWorkingHours(e.target.value)}
-                      placeholder="Pazartesi - Cumartesi: 10:00 - 19:00" 
-                      required 
+                      placeholder="Pazartesi - Cumartesi: 10:00 - 19:00"
+                      required
                     />
                   </div>
                 </div>
@@ -2400,49 +2404,49 @@ export const AdminPanel: React.FC = () => {
               <div className="glass-card" style={{ padding: '1.5rem', maxWidth: '720px', border: '1px solid rgba(255,255,255,0.1)', marginBottom: '1.5rem' }}>
                 <div className="form-group">
                   <label className="form-label">Banka Adı</label>
-                  <input 
-                    type="text" 
-                    className="form-input" 
+                  <input
+                    type="text"
+                    className="form-input"
                     value={bankName}
                     onChange={e => setBankName(e.target.value)}
-                    placeholder="Örn: Garanti BBVA" 
-                    required 
+                    placeholder="Örn: Garanti BBVA"
+                    required
                   />
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">IBAN Numarası</label>
-                  <input 
-                    type="text" 
-                    className="form-input" 
+                  <input
+                    type="text"
+                    className="form-input"
                     value={iban}
                     onChange={e => setIban(e.target.value)}
-                    placeholder="TR12 0006 2000 0000 0000 0000 00" 
-                    required 
+                    placeholder="TR12 0006 2000 0000 0000 0000 00"
+                    required
                   />
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">Alıcı İsmi (Hesap Sahibi)</label>
-                  <input 
-                    type="text" 
-                    className="form-input" 
+                  <input
+                    type="text"
+                    className="form-input"
                     value={accountHolder}
                     onChange={e => setAccountHolder(e.target.value)}
-                    placeholder="Meyra Yıldız Astroloji Danışmanlık" 
-                    required 
+                    placeholder="Meyra Yıldız Astroloji Danışmanlık"
+                    required
                   />
                 </div>
 
                 <div className="form-group">
                   <label className="form-label">Danışanlara İletilen Ödeme Talimatı Yazısı</label>
-                  <textarea 
-                    className="form-textarea" 
-                    rows={3} 
+                  <textarea
+                    className="form-textarea"
+                    rows={3}
                     value={paymentInstructions}
                     onChange={e => setPaymentInstructions(e.target.value)}
-                    placeholder="Ödeme açıklama kısmına randevu kodunuzu yazınız..." 
-                    required 
+                    placeholder="Ödeme açıklama kısmına randevu kodunuzu yazınız..."
+                    required
                   />
                 </div>
               </div>
@@ -2518,31 +2522,31 @@ export const AdminPanel: React.FC = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.25rem' }}>
                   <div className="form-group">
                     <label className="form-label">Ana Vurgu Rengi (Gold/Altın)</label>
-                    <input 
-                      type="color" 
+                    <input
+                      type="color"
                       value={themePrimaryColor}
                       onChange={e => setThemePrimaryColor(e.target.value)}
-                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }} 
+                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }}
                     />
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">İkincil Vurgu Rengi (Mor/Işık)</label>
-                    <input 
-                      type="color" 
+                    <input
+                      type="color"
                       value={themeAccentColor}
                       onChange={e => setThemeAccentColor(e.target.value)}
-                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }} 
+                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }}
                     />
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">Sanal Arka Plan (Koyu Ton)</label>
-                    <input 
-                      type="color" 
+                    <input
+                      type="color"
                       value={themeBgDark}
                       onChange={e => setThemeBgDark(e.target.value)}
-                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }} 
+                      style={{ width: '100%', height: '44px', padding: '2px', background: 'none', border: 'none', cursor: 'pointer' }}
                     />
                   </div>
                 </div>
@@ -2564,7 +2568,7 @@ export const AdminPanel: React.FC = () => {
                 <h3 className="font-serif gradient-title" style={{ fontSize: '1.4rem', margin: 0, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                   <MessageSquare size={20} /> Danışana Mesaj & IBAN Gönder
                 </h3>
-                <button 
+                <button
                   onClick={() => setSendMsgModalTarget(null)}
                   style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
                 >
@@ -2671,7 +2675,7 @@ export const AdminPanel: React.FC = () => {
 
         {/* Instagram Visual Share Modal */}
         {instagramModalQuote && (
-          <InstagramShareModal 
+          <InstagramShareModal
             isOpen={!!instagramModalQuote}
             onClose={() => setInstagramModalQuote(null)}
             quote={instagramModalQuote}

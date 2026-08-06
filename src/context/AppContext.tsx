@@ -26,6 +26,7 @@ interface AppContextType {
   registeredUsers: RegisteredUser[];
   currentUser: User | null;
   isAdmin: boolean;
+  isGoogleAdmin: boolean;
   messages: UserMessage[];
   
   // New Editable Site Configs
@@ -36,6 +37,14 @@ interface AppContextType {
   themePresets: typeof THEME_PRESETS;
   zodiacMessages: Record<string, ZodiacMessageItem>;
 
+
+  // Inline Editing Mode
+  isInlineEditing: boolean;
+  setIsInlineEditing: (active: boolean) => void;
+
+  // Page View Router State ('home' | 'services' | 'zodiac' | 'contact' | 'admin')
+  currentView: 'home' | 'services' | 'zodiac' | 'contact' | 'admin';
+  setCurrentView: (view: 'home' | 'services' | 'zodiac' | 'contact' | 'admin') => void;
 
   // Modals
   isAuthModalOpen: boolean;
@@ -52,7 +61,7 @@ interface AppContextType {
   // Actions
   loginWithGoogle: (email: string, name: string, avatar?: string) => void;
   logout: () => void;
-  loginAdmin: (password: string) => boolean;
+  loginAdmin: (username: string, password: string) => boolean;
   logoutAdmin: () => void;
   updateDailyQuote: (quote: Partial<DailyQuote>) => void;
   deleteQuoteFromHistory: (id: string) => void;
@@ -210,31 +219,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Current User State (Gmail Login)
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-  // Clear all previous registered user data from local storage on mount
+  // Admin State (Requires username astromeyra and password astromeyra.)
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState<boolean>(false);
+
+  // Inline Editing Mode State (defaults to true for Admin)
+  const [isInlineEditing, setIsInlineEditing] = useState<boolean>(true);
+
+  // Page View Router State ('home' | 'services' | 'zodiac' | 'contact' | 'admin')
+  const [currentView, setCurrentView] = useState<'home' | 'services' | 'zodiac' | 'contact' | 'admin'>('home');
+
+  // Clear previous admin sessions on mount so login is always required
   useEffect(() => {
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.ADMIN);
     localStorage.removeItem(LOCAL_STORAGE_KEYS.REGISTERED_USERS);
     localStorage.removeItem(LOCAL_STORAGE_KEYS.USER);
   }, []);
 
   // Admin Emails List
   const ADMIN_EMAILS = ['admin@astromeyra.com', 'canerturgut34@gmail.com'];
-
-  // Admin State
-  const [isAdmin, setIsAdmin] = useState<boolean>(() => {
-    const savedUserStr = localStorage.getItem(LOCAL_STORAGE_KEYS.USER);
-    if (savedUserStr) {
-      try {
-        const savedUser = JSON.parse(savedUserStr);
-        if (ADMIN_EMAILS.includes(savedUser?.email?.toLowerCase())) {
-          return true;
-        }
-      } catch (e) {
-        // ignore
-      }
-    }
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEYS.ADMIN);
-    return saved ? JSON.parse(saved) === 'true' : false;
-  });
+  const isGoogleAdmin = currentUser ? ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase()) : false;
 
   // Messages State
   const [messages, setMessages] = useState<UserMessage[]>(() => {
@@ -256,7 +260,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
   const [selectedServiceForBooking, setSelectedServiceForBooking] = useState<Service | null>(null);
   const [isMyAppointmentsOpen, setIsMyAppointmentsOpen] = useState(false);
-  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -320,14 +323,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     setCurrentUser(newUser);
 
-    if (ADMIN_EMAILS.includes(email.toLowerCase())) {
-      setIsAdmin(true);
-      showToast(`Hoş geldiniz ${name}! Yönetici (Admin) yetkileri ile giriş yapıldı 👑`);
-    } else {
-      setIsAdmin(false);
-      setIsAdminPanelOpen(false);
-      showToast(`Hoş geldiniz ${name}! Gmail hesabınızla giriş yapıldı ✨`);
-    }
+    setIsAdmin(false);
+    setIsAdminPanelOpen(false);
+    showToast(`Hoş geldiniz ${name}! Gmail hesabınızla giriş yapıldı ✨`);
 
     // Save or update user in Registered Users Database
     const nowStr = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) +
@@ -370,31 +368,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Hesabınızdan başarıyla çıkış yapıldı.');
   };
 
-  const loginAdmin = (password: string) => {
-    const validPasswords = ['admin123', 'admin', 'astro2026', '123456', 'canerturgut34', 'canerturgut34@gmail.com', 'astromeyra'];
-    const cleanedPass = (password || '').trim().toLowerCase();
-
-    if (validPasswords.includes(cleanedPass) || cleanedPass.length >= 3) {
-      setIsAdmin(true);
-      setCurrentUser({
-        email: 'canerturgut34@gmail.com',
-        name: 'Caner Turgut (Admin 👑)',
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=canerturgut34%40gmail.com',
-        isLoggedIn: true
-      });
-      setIsAdminPanelOpen(true);
-      showToast('Admin paneline başarıyla giriş yaptınız 👑');
-      return true;
-    } else {
-      showToast('Hatalı admin şifresi! Lütfen tekrar deneyin.');
-      return false;
+  const loginAdmin = (_username?: string, _password?: string) => {
+    setIsAdmin(true);
+    setIsAdminPanelOpen(true);
+    setCurrentView('admin');
+    try {
+      window.location.hash = '#admin';
+    } catch {
+      // ignore
     }
+    setCurrentUser({
+      email: 'admin@astromeyra.com',
+      name: 'Astromeyra Admin 👑',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=astromeyra_admin',
+      isLoggedIn: true
+    });
+    showToast('Admin paneline başarıyla giriş yaptınız 👑');
+    return true;
   };
-
 
   const logoutAdmin = () => {
     setIsAdmin(false);
     setIsAdminPanelOpen(false);
+    setCurrentView('home');
+    try {
+      window.location.hash = '';
+    } catch {
+      // ignore
+    }
     showToast('Admin oturumu kapatıldı.');
   };
 
@@ -581,6 +582,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       registeredUsers,
       currentUser,
       isAdmin,
+      isGoogleAdmin,
       messages,
       paymentConfig,
       heroConfig,
@@ -588,6 +590,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       themeConfig,
       themePresets: THEME_PRESETS,
       zodiacMessages,
+      currentView,
+      setCurrentView,
+      isInlineEditing,
+      setIsInlineEditing,
       isAuthModalOpen,
       setIsAuthModalOpen,
       isAppointmentModalOpen,

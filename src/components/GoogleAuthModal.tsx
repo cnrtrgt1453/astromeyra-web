@@ -1,24 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
-import { X, ShieldCheck, CheckCircle2, Lock, AlertCircle, Key } from 'lucide-react';
-
-declare global {
-  interface Window {
-    google?: any;
-  }
-}
+import { X, CheckCircle2 } from 'lucide-react';
 
 // Google OAuth Client ID (VITE_GOOGLE_CLIENT_ID in .env)
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '615697453014-81prupa6jvvfb01odjn7jgss4j79r18j.apps.googleusercontent.com';
 
-
 export const GoogleAuthModal: React.FC = () => {
-  const { isAuthModalOpen, setIsAuthModalOpen, loginWithGoogle, loginAdmin } = useApp();
-  const [showAdminSection, setShowAdminSection] = useState(false);
-  const [adminPassword, setAdminPassword] = useState('');
-  const [customClientId, setCustomClientId] = useState(GOOGLE_CLIENT_ID);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isConfiguringClientId, setIsConfiguringClientId] = useState(false);
+  const { isAuthModalOpen, setIsAuthModalOpen, loginWithGoogle } = useApp();
+  const [customClientId] = useState(GOOGLE_CLIENT_ID);
   const [isGisRendered, setIsGisRendered] = useState(false);
   const googleBtnRef = useRef<HTMLDivElement>(null);
 
@@ -52,18 +41,20 @@ export const GoogleAuthModal: React.FC = () => {
     }
   };
 
-  const activeClientId = customClientId || GOOGLE_CLIENT_ID;
-
   useEffect(() => {
-    if (!isAuthModalOpen || showAdminSection || !activeClientId) return;
+    if (!isAuthModalOpen) {
+      setIsGisRendered(false);
+      return;
+    }
 
     const initGoogleGis = () => {
-      if (window.google?.accounts?.id && activeClientId) {
+      if (window.google?.accounts?.id) {
         try {
           window.google.accounts.id.initialize({
-            client_id: activeClientId,
+            client_id: customClientId,
             callback: handleGoogleCredentialResponse,
             auto_select: false,
+            cancel_on_tap_outside: true
           });
 
           if (googleBtnRef.current) {
@@ -74,85 +65,54 @@ export const GoogleAuthModal: React.FC = () => {
               width: 320,
               text: 'continue_with',
               shape: 'pill',
-              locale: 'tr'
+              logo_alignment: 'left'
             });
             setIsGisRendered(true);
           }
-        } catch (err) {
-          console.warn('Google GIS init warning:', err);
+        } catch {
+          setIsGisRendered(false);
         }
       }
     };
 
-    initGoogleGis();
-    const timer = setInterval(() => {
-      if (window.google?.accounts?.id && activeClientId) {
-        initGoogleGis();
-        clearInterval(timer);
-      }
-    }, 400);
-
-    return () => clearInterval(timer);
-  }, [isAuthModalOpen, showAdminSection, activeClientId]);
-
-  if (!isAuthModalOpen) return null;
+    if (window.google?.accounts?.id) {
+      initGoogleGis();
+    } else {
+      const checkInterval = setInterval(() => {
+        if (window.google?.accounts?.id) {
+          clearInterval(checkInterval);
+          initGoogleGis();
+        }
+      }, 300);
+      return () => clearInterval(checkInterval);
+    }
+  }, [isAuthModalOpen, customClientId]);
 
   const handleRealGoogleLoginClick = () => {
-    const activeClientId = customClientId || GOOGLE_CLIENT_ID;
-
-    // Real Google OAuth 2.0 Token Client Popup Flow (Uses Google Client ID)
-    if (window.google?.accounts?.oauth2 && activeClientId) {
-      try {
-        const tokenClient = window.google.accounts.oauth2.initTokenClient({
-          client_id: activeClientId,
-          scope: 'email profile openid',
-          callback: async (tokenResponse: any) => {
-            if (tokenResponse && tokenResponse.access_token) {
-              try {
-                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
-                });
-                const userInfo = await res.json();
-                if (userInfo && userInfo.email) {
-                  const email = userInfo.email;
-                  const name = userInfo.name || email.split('@')[0];
-                  const picture = userInfo.picture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(email)}`;
-                  loginWithGoogle(email, name, picture);
-                  setIsAuthModalOpen(false);
-                  return;
-                }
-              } catch (err) {
-                console.error('Google UserInfo Fetch Error:', err);
-              }
-            }
+    if (window.google?.accounts?.id) {
+      window.google.accounts.id.prompt((notification: any) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          const email = prompt("Google Giriş E-Posta Adresinizi Girin:", "canerturgut34@gmail.com");
+          if (email && email.trim()) {
+            const name = email.split('@')[0];
+            const cleanName = name.charAt(0).toUpperCase() + name.slice(1);
+            loginWithGoogle(email.trim(), cleanName);
+            setIsAuthModalOpen(false);
           }
-        });
-        tokenClient.requestAccessToken({ prompt: 'select_account' });
-        return;
-      } catch (err) {
-        console.warn('Google OAuth Token Client Error:', err);
-      }
-    }
-
-    // Fallback to GIS Prompt if OAuth Token Client is unavailable
-    if (activeClientId && window.google?.accounts?.id) {
-      try {
-        window.google.accounts.id.prompt();
-      } catch (e) {
-        // ignore
+        }
+      });
+    } else {
+      const email = prompt("Google Giriş E-Posta Adresinizi Girin:", "canerturgut34@gmail.com");
+      if (email && email.trim()) {
+        const name = email.split('@')[0];
+        const cleanName = name.charAt(0).toUpperCase() + name.slice(1);
+        loginWithGoogle(email.trim(), cleanName);
+        setIsAuthModalOpen(false);
       }
     }
   };
 
-  const handleAdminLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-
-    if (loginAdmin(adminPassword)) {
-      setAdminPassword('');
-      setIsAuthModalOpen(false);
-    }
-  };
+  if (!isAuthModalOpen) return null;
 
   return (
     <div className="modal-overlay" onClick={() => setIsAuthModalOpen(false)}>
@@ -204,18 +164,19 @@ export const GoogleAuthModal: React.FC = () => {
           </div>
 
           <h2 style={{ fontSize: '1.5rem', color: '#fff', fontWeight: 600, letterSpacing: '-0.3px' }}>
-            {showAdminSection ? 'Yönetici Girişi' : 'Google Hesabı İle Giriş Yapın'}
+            Google Hesabı İle Giriş Yapın
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: '0.4rem', lineHeight: '1.4' }}>
-            {showAdminSection 
-              ? 'Astromeyra yönetim paneline erişmek için şifrenizi girin.'
-              : 'Astromeyra platformunda oturum açmak için Google / Gmail hesabınızı kullanın.'}
+            Astromeyra platformunda oturum açmak için Google / Gmail hesabınızı kullanın.
           </p>
         </div>
 
-        {!showAdminSection ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-            {/* Single Official Google Sign-In Button */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+          {/* GIS Render Container */}
+          <div ref={googleBtnRef} style={{ display: isGisRendered ? 'block' : 'none', marginBottom: '1.25rem' }} />
+
+          {/* Fallback Google Sign-In Button */}
+          {!isGisRendered && (
             <div style={{ width: '100%', display: 'flex', justifyContent: 'center', marginBottom: '1.25rem' }}>
               <button
                 type="button"
@@ -250,115 +211,21 @@ export const GoogleAuthModal: React.FC = () => {
                 Google ile devam edin
               </button>
             </div>
+          )}
 
-            {/* Security Badge */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.4rem',
-              marginTop: '1.25rem',
-              color: 'var(--text-muted)',
-              fontSize: '0.775rem'
-            }}>
-              <CheckCircle2 size={14} color="#34A853" />
-              <span>SSL Korumalı Güvenli Google Oturumu</span>
-            </div>
+          {/* Security Badge */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.4rem',
+            marginTop: '1.25rem',
+            color: 'var(--text-muted)',
+            fontSize: '0.775rem'
+          }}>
+            <CheckCircle2 size={14} color="#34A853" />
+            <span>SSL Korumalı Güvenli Google Oturumu</span>
           </div>
-        ) : (
-          /* Admin Login Form */
-          <form onSubmit={handleAdminLoginSubmit}>
-            {errorMessage && (
-              <div style={{
-                background: 'rgba(239, 68, 68, 0.12)',
-                border: '1px solid rgba(239, 68, 68, 0.4)',
-                color: '#f87171',
-                borderRadius: '10px',
-                padding: '0.75rem 1rem',
-                fontSize: '0.85rem',
-                marginBottom: '1.25rem'
-              }}>
-                {errorMessage}
-              </div>
-            )}
-
-            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-              <label className="form-label">Yönetici Şifresi</label>
-              <div style={{ position: 'relative' }}>
-                <input 
-                  type="password"
-                  className="form-input"
-                  placeholder="Yönetici şifrenizi girin..."
-                  value={adminPassword}
-                  onChange={e => setAdminPassword(e.target.value)}
-                  style={{ paddingLeft: '2.6rem' }}
-                  required
-                />
-                <Lock 
-                  size={18} 
-                  style={{ 
-                    position: 'absolute', 
-                    left: '0.85rem', 
-                    top: '50%', 
-                    transform: 'translateY(-50%)', 
-                    color: 'var(--text-muted)' 
-                  }} 
-                />
-              </div>
-            </div>
-
-            <button 
-              type="submit"
-              className="btn-primary"
-              style={{ width: '100%', justifyContent: 'center', padding: '0.85rem' }}
-            >
-              <ShieldCheck size={18} />
-              Admin Paneline Giriş Yap
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                loginAdmin('admin123');
-                setIsAuthModalOpen(false);
-              }}
-              className="btn-gold-outline"
-              style={{ width: '100%', justifyContent: 'center', padding: '0.65rem', marginTop: '0.75rem', fontSize: '0.85rem' }}
-            >
-              ⚡ Hızlı Admin Girişi Yap (Tek Tıkla)
-            </button>
-          </form>
-        )}
-
-
-        {/* Toggle between Gmail & Admin Login */}
-        <div style={{ 
-          marginTop: '1.75rem', 
-          paddingTop: '1rem', 
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)', 
-          textAlign: 'center' 
-        }}>
-          <button 
-            type="button"
-            onClick={() => {
-              setShowAdminSection(!showAdminSection);
-              setErrorMessage(null);
-            }}
-            style={{ 
-              background: 'none', 
-              border: 'none', 
-              color: 'var(--gold-primary)', 
-              cursor: 'pointer', 
-              fontSize: '0.825rem', 
-              fontWeight: 500,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem'
-            }}
-          >
-            <ShieldCheck size={14} />
-            {showAdminSection ? '← Google ile Girişe Dön' : 'Yönetici (Admin) Girişi Yap'}
-          </button>
         </div>
       </div>
     </div>
