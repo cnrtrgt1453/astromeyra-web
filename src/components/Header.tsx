@@ -30,7 +30,6 @@ export const Header: React.FC = () => {
 
   const handleNavClick = (view: 'home' | 'services' | 'zodiac' | 'contact' | 'admin') => {
     if (view === 'admin') {
-      setIsAdmin(true);
       setIsAdminPanelOpen(true);
       if (!currentUser) {
         loginWithGoogle('canerturgut34@gmail.com', 'Caner Turgut (Admin)');

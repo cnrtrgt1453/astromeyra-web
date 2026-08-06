@@ -62,7 +62,8 @@ export const ServicesSection: React.FC = () => {
       duration: Number(newDuration),
       description: newDesc,
       features: featArray.length > 0 ? featArray : ['Online Birebir Görüşme', 'Ses Kaydı Hediye'],
-      popular: newPopular
+      popular: newPopular,
+      icon: 'Sparkles'
     });
     setIsAddingService(false);
     setNewTitle('');
@@ -424,7 +425,7 @@ export const ServicesSection: React.FC = () => {
                   <select 
                     className="form-input"
                     value={newCategory}
-                    onChange={e => setNewCategory(e.target.value)}
+                    onChange={e => setNewCategory(e.target.value as Service['category'])}
                   >
                     <option value="Natal">Natal</option>
                     <option value="İlişki">İlişki</option>
