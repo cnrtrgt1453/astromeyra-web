@@ -32,7 +32,7 @@ export const Header: React.FC = () => {
     if (view === 'admin') {
       setIsAdminPanelOpen(true);
       if (!currentUser) {
-        loginWithGoogle('canerturgut34@gmail.com', 'Caner Turgut (Admin)');
+        loginWithGoogle('astromeyra1923@gmail.com', 'Astromeyra (Admin)');
       }
     }
     setCurrentView(view);

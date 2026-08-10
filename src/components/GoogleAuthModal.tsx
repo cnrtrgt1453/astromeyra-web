@@ -98,7 +98,7 @@ export const GoogleAuthModal: React.FC = () => {
     if (window.google?.accounts?.id) {
       window.google.accounts.id.prompt((notification: any) => {
         if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          const email = prompt("Google Giriş E-Posta Adresinizi Girin:", "canerturgut34@gmail.com");
+          const email = prompt("Google Giriş E-Posta Adresinizi Girin:", "astromeyra1923@gmail.com");
           if (email && email.trim()) {
             const name = email.split('@')[0];
             const cleanName = name.charAt(0).toUpperCase() + name.slice(1);
@@ -108,7 +108,7 @@ export const GoogleAuthModal: React.FC = () => {
         }
       });
     } else {
-      const email = prompt("Google Giriş E-Posta Adresinizi Girin:", "canerturgut34@gmail.com");
+      const email = prompt("Google Giriş E-Posta Adresinizi Girin:", "astromeyra1923@gmail.com");
       if (email && email.trim()) {
         const name = email.split('@')[0];
         const cleanName = name.charAt(0).toUpperCase() + name.slice(1);

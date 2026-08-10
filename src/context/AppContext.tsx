@@ -236,7 +236,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   // Admin Emails List
-  const ADMIN_EMAILS = ['admin@astromeyra.com', 'canerturgut34@gmail.com'];
+  const ADMIN_EMAILS = ['admin@astromeyra.com', 'canerturgut34@gmail.com', 'astromeyra1923@gmail.com'];
   const isGoogleAdmin = currentUser ? ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase()) : false;
 
   // Messages State
@@ -322,9 +322,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     setCurrentUser(newUser);
 
-    setIsAdmin(false);
-    setIsAdminPanelOpen(false);
-    showToast(`Hoş geldiniz ${name}! Gmail hesabınızla giriş yapıldı ✨`);
+    const isAdminUser = ADMIN_EMAILS.includes((email || '').toLowerCase());
+    if (isAdminUser) {
+      setIsAdmin(true);
+      setIsAdminPanelOpen(true);
+      showToast(`Hoş geldiniz ${name}! Admin yetkisiyle Google hesabınızla giriş yapıldı 👑`);
+    } else {
+      setIsAdmin(false);
+      setIsAdminPanelOpen(false);
+      showToast(`Hoş geldiniz ${name}! Gmail hesabınızla giriş yapıldı ✨`);
+    }
 
     // Save or update user in Registered Users Database
     const nowStr = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) +
